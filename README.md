@@ -80,6 +80,7 @@ The 🔊 option uses the browser's built-in speech (Web Speech API). It works in
 
 ```
 index.html        The complete app: HTML, CSS and JavaScript in one file
+LICENSE           MIT license
 logo.jpg          App logo
 README.md         This file
 CONTEXT.md        How the app is designed and built (for teachers, contributors and AI assistants)
@@ -115,3 +116,7 @@ See `CONTEXT.md` for how to add a language, a topic or a new kind of animation.
 
 - Division uses the US long-division layout (divisor on the left under a bracket). Many Latin American schools put the divisor on the right in a box ("galera"). The math and the 4 steps are the same.
 - Spanish vocabulary follows common Latin American classroom terms: *unidades, decenas, centenas, unidades de mil, llevar, pedir prestado, cociente, residuo*.
+
+## License
+
+[MIT](LICENSE): free to use, copy and change, including in classrooms. Please keep the copyright notice.
