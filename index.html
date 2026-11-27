@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#FFF7EA; --ink:#2B2D42; --muted:#767a91; --line:#EDE5D6;
+  --add:#1FA463; --sub:#EF4F5A; --mul:#2F7CF6; --div:#8A5CF6;
+  --accent:#F59E0B; --accent-soft:#FFF1D6; --carry:#E8590C;
+  --cell:clamp(34px, 8.5vw, 58px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-weight:600;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.fred{font-family:Fredoka,Nunito,sans-serif;margin:0}
+button{font-family:inherit}
+header{display:flex;align-items:center;gap:14px;padding:16px 22px;max-width:1150px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.logo-ops{display:grid;grid-template-columns:repeat(2,20px);gap:3px}
+.logo-ops span{width:20px;height:20px;border-radius:6px;color:#fff;font:700 15px/20px Fredoka;text-align:center}
+.logo b{font:700 26px Fredoka;letter-spacing:.3px}
+.spacer{flex:1}
+.star-total{background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+main{max-width:1150px;margin:0 auto;padding:0 22px 70px}
+.hidden{display:none!important}
+
+/* home */
+.hero{display:flex;align-items:center;gap:22px;margin:14px 0 26px;flex-wrap:wrap}
+.hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1}
+.hero p{font-size:19px;color:var(--muted);margin:8px 0 0}
+.hero-badge{font-size:64px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:18px}
+.card{background:#fff;border-radius:26px;padding:22px;border:3px solid transparent;box-shadow:0 7px 0 rgba(43,45,66,.07);cursor:pointer;transition:transform .15s,border-color .15s;text-align:left;font:inherit;color:inherit}
+.card:hover,.card:focus-visible{transform:translateY(-5px);border-color:var(--c);outline:none}
+.card .sym{width:70px;height:70px;border-radius:20px;background:var(--c);color:#fff;font:700 46px/70px Fredoka;text-align:center;margin-bottom:14px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.card h2{font-size:26px}
+.card p{color:var(--muted);margin:6px 0 14px;font-size:16px}
+.card .prog{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.card .go{background:var(--c);color:#fff;border-radius:999px;padding:6px 14px}
+.howto{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.howto div{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 4px 0 var(--line)}
+.howto b{font:600 19px Fredoka;display:block;margin-bottom:4px}
+.howto span{color:var(--muted)}
+
+/* section */
+.sec-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 16px}
+.back{border:0;background:#fff;border-radius:14px;padding:10px 14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--line);color:var(--ink);font-size:15px}
+.sec-sym{width:52px;height:52px;border-radius:16px;background:var(--accent);color:#fff;font:700 36px/52px Fredoka;text-align:center}
+.sec-head h1{font-size:32px}
+.levels{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.levels>span{font-weight:800;color:var(--muted);margin-right:4px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:800;cursor:pointer;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{display:flex;gap:6px;background:#fff;padding:6px;border-radius:20px;width:max-content;max-width:100%;overflow:auto;box-shadow:0 4px 0 var(--line);margin-bottom:18px}
+.tab{border:0;background:none;padding:11px 20px;border-radius:15px;font-weight:900;cursor:pointer;color:var(--muted);font-size:16px;white-space:nowrap}
+.tab.on{background:var(--accent);color:#fff}
+.panel{background:#fff;border-radius:26px;padding:22px;box-shadow:0 7px 0 rgba(43,45,66,.06)}
+.btn{border:0;border-radius:15px;padding:12px 18px;font-weight:900;font-size:16px;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.btn.big{font-size:19px;padding:14px 24px}
+
+/* learn */
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:18px}
+.learn>.panel{min-width:0}
+.learn h2{font-size:24px;margin-bottom:8px}
+.learn p{font-size:18px;line-height:1.5;margin:6px 0}
+.demo{background:var(--accent-soft);border-radius:20px;padding:16px;margin:12px 0;min-height:150px}
+.demo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;min-height:70px}
+.grp{background:#fff;border-radius:16px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px;max-width:200px;min-height:52px;min-width:52px;align-items:center;justify-content:center;font-size:28px}
+.grp .it{display:inline-block;transition:transform .4s,opacity .4s}
+.it.gone{transform:translateY(-30px) scale(.5) rotate(25deg);opacity:0}
+.it.b2{filter:hue-rotate(90deg)}
+.bigop{font:700 34px Fredoka;color:var(--accent)}
+.demo-eq{text-align:center;font:600 28px Fredoka;margin-top:10px;min-height:36px}
+.demo-ctrl{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.arr-row{display:flex;gap:6px;align-items:center;justify-content:center;font-size:26px;min-height:38px}
+.arr-row .tot{font:600 18px Fredoka;color:var(--muted);width:60px}
+.plates{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.plate{background:#fff;border:3px dashed var(--accent);border-radius:50%;width:112px;height:112px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;font-size:22px;padding:12px}
+.words{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:17px;align-items:center}
+.words b{font:600 20px Fredoka;background:var(--accent-soft);border-radius:10px;padding:4px 10px;text-align:center}
+.blocks{display:flex;justify-content:center;align-items:flex-end;gap:10px;min-height:60px;transition:gap .6s}
+.blocks .ten{display:flex;gap:min(8px,1.6vw);transition:gap .7s, padding .7s;padding:0;border-radius:6px}
+.blocks .cube{width:min(22px,5.5vw);height:min(22px,5.5vw);background:var(--mul);border-radius:5px;transition:border-radius .6s,background .6s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.blocks .ten.joined{gap:1px}
+.blocks .ten.joined .cube{border-radius:2px;background:var(--add)}
+.dmsb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(max-width:480px){.dmsb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dmsb div{border-radius:16px;padding:12px 6px;text-align:center;color:#fff;font-weight:900}
+.dmsb i{display:block;font-style:normal;font-size:28px;font-family:Fredoka}
+.ttable{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-top:10px;user-select:none}
+.ttable div{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font:500 clamp(10px,1.4vw,14px) Fredoka;background:#fff;cursor:pointer}
+.ttable .hd{background:none;color:var(--muted);font-weight:700;cursor:default}
+.ttable .in{background:#CFE0FF}
+.ttable .pick{background:var(--mul);color:#fff}
+
+/* stepper */
+.try-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.try-row label{font-weight:900;color:var(--muted)}
+.numin{width:110px;font:600 24px Fredoka;padding:8px 12px;border-radius:14px;border:3px solid var(--line);text-align:center;color:var(--ink);background:#fff}
+.numin:focus{outline:none;border-color:var(--accent)}
+.try-op{font:700 30px Fredoka;color:var(--accent)}
+.err{color:var(--sub);font-weight:800;width:100%}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:18px;align-items:stretch}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.board-wrap{background-color:#FFFDF7;background-image:linear-gradient(#F3ECDD 1.5px,transparent 1.5px),linear-gradient(90deg,#F3ECDD 1.5px,transparent 1.5px);background-size:28px 28px;border-radius:22px;min-height:360px;display:grid;place-items:center;padding:26px 18px;overflow:auto;border:3px solid var(--line)}
+.board{display:grid;font-family:Fredoka;font-weight:600}
+.cell{display:grid;place-items:center;font-size:calc(var(--cell)*.68);position:relative;line-height:1;border-radius:10px;white-space:nowrap;z-index:1;transition:background .3s}
+.cell.lbl{font:900 12px Nunito;color:var(--muted);align-self:end}
+.cell.carry{font-size:calc(var(--cell)*.42);color:var(--carry)}
+.cell.borrow{font-size:calc(var(--cell)*.42);color:var(--sub)}
+.cell.res{color:var(--accent)}
+.cell.zero{color:#adb0c0}
+.cell.op{color:var(--muted)}
+.cell.quo{color:var(--div)}
+.cell.prod{color:#4a4e69}
+.cell.rem{color:var(--sub)}
+.cell.down{color:var(--mul)}
+.cell.src{color:#b9bccb}
+.cell.src::before{content:'↓';position:absolute;bottom:-10px;font-size:14px;color:var(--mul)}
+.cell.divisor{color:var(--div)}
+.cell.bracket{font-weight:400;transform:translateX(calc(var(--cell) * .38)) scaleY(1.35);color:var(--ink)}
+.cell.rtxt{font-size:calc(var(--cell)*.5);color:var(--sub);justify-items:start;padding-left:4px}
+.cell.used{opacity:.32}
+.cell.hl{background:#FFE58F;box-shadow:inset 0 0 0 3px #FFC53D}
+.cell.struck::after{content:'';position:absolute;left:12%;right:12%;top:48%;height:4px;background:var(--sub);border-radius:3px;transform:rotate(-24deg)}
+.cell.strike-anim::after{animation:strike .45s ease-out both;animation-delay:var(--d,0ms)}
+@keyframes strike{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.cell.struck{color:#b9bccb}
+.hline{align-self:center;height:4px;background:var(--ink);border-radius:3px;transform-origin:right;z-index:1}
+.colhl{background:var(--accent-soft);border-radius:14px;z-index:0;margin:0 2px;box-shadow:inset 0 0 0 2px var(--accent)}
+.explain{display:flex;flex-direction:column;gap:12px}
+.step-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--line);cursor:pointer}
+.dots i.done{background:var(--accent);opacity:.45}
+.dots i.now{background:var(--accent);transform:scale(1.35)}
+.step-count{font-weight:900;color:var(--muted);font-size:14px;margin-left:auto}
+.step-title{font:600 26px Fredoka;color:var(--accent)}
+.step-text{font-size:20px;line-height:1.55;min-height:150px}
+.step-text b{color:var(--accent);font-weight:900}
+.step-text .c{color:var(--carry);font-weight:900}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap}
+.ctrls .btn{flex:1;min-width:70px;padding:12px 10px}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--muted);cursor:pointer;font-size:15px}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:800}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--k)}
+
+/* practice */
+.prac{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+@media(max-width:820px){.prac{grid-template-columns:1fr}}
+.prob-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:380px;position:relative}
+.pbar{display:flex;gap:6px;justify-content:center}
+.pbar i{width:22px;height:8px;border-radius:5px;background:var(--line)}
+.pbar i.ok{background:var(--add)}.pbar i.miss{background:#F7B267}.pbar i.now{background:var(--accent);opacity:.5}
+.stack{font:600 clamp(40px,7vw,64px)/1.15 Fredoka;text-align:right;font-variant-numeric:tabular-nums;display:inline-block}
+.stack .op{color:var(--accent);margin-right:14px}
+.stack .bar{height:5px;background:var(--ink);border-radius:3px;margin:6px 0 10px}
+.field{display:inline-block;min-width:2.2ch;padding:2px 10px;border:3px dashed var(--accent);border-radius:14px;color:var(--accent);text-align:right;cursor:pointer;min-height:1.25em;vertical-align:middle;background:#fff}
+.field.focus{border-style:solid;background:var(--accent-soft)}
+.divprob{font:600 clamp(34px,6vw,56px) Fredoka;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.divprob .r{font-size:.6em;color:var(--muted)}
+.feedback{font:600 24px Fredoka;min-height:34px;text-align:center}
+.feedback.good{color:var(--add)}.feedback.bad{color:var(--sub)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pad button{border:0;border-radius:16px;padding:16px 0;font:600 26px Fredoka;background:#fff;box-shadow:0 4px 0 var(--line);cursor:pointer;color:var(--ink);border:2px solid var(--line)}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.pad .ok{background:var(--add);color:#fff;border-color:var(--add);box-shadow:0 4px 0 #157a49}
+.side-actions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.score{display:flex;justify-content:space-between;font-weight:900;margin-bottom:12px;font-size:17px}
+.end{text-align:center;padding:30px 10px}
+.end .stars{font-size:38px;letter-spacing:2px;margin:16px 0}
+.end h2{font-size:34px}
+.conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:3px;z-index:99;pointer-events:none}
+.tip{background:var(--accent-soft);border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.45}
+
+.langsw{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 3px 0 var(--line)}
+.langsw button{border:0;background:none;border-radius:999px;padding:6px 12px;font-weight:900;cursor:pointer;color:var(--muted);font-size:14px}
+.langsw button.on{background:var(--ink);color:#fff}
+.chip.locked{color:#b3b6c4;background:#f6f3ee;border-style:dashed}
+.level-info{background:#fff;border-radius:18px;padding:12px 16px;margin:-4px 0 16px;box-shadow:0 4px 0 var(--line);font-size:16px;line-height:1.45}
+.level-info b{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:16px;font-weight:800;z-index:100;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.teacher{margin-top:28px;text-align:center}
+.teacher button{border:0;background:none;color:var(--muted);font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
+.unlock-msg{font:600 24px Fredoka;color:var(--add);margin-top:8px}
+.pv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pvcol{background:#fff;border-radius:16px;padding:10px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;overflow:hidden;container-type:inline-size}
+.pvname{font-weight:900;font-size:clamp(10px,1.3vw,13px);color:var(--muted);min-height:32px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;max-width:100%;overflow-wrap:break-word;hyphens:auto}
+.pvdig{font:600 clamp(30px,4.5vw,44px)/1 Fredoka;color:var(--ink)}
+.pvdig.lead{color:#d6d3cc}
+.pvblk{min-height:112px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px;width:100%;padding-top:6px}
+.pvbtns{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:100%}
+.pvbtns button{width:min(38px,42cqw);height:min(38px,42cqw);border-radius:50%;border:2px solid var(--line);background:#fff;font:700 22px/1 Fredoka;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.pvbtns button:active{transform:translateY(2px);box-shadow:none}
+.blk{display:inline-block}
+.b1{width:min(11px,13cqw);height:min(11px,13cqw);background:#2F7CF6;border-radius:2px}
+.b10{width:min(11px,13cqw);height:min(52px,60cqw);background:#1FA463;border-radius:2px;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.45) 0 1px,transparent 1px 5.2px)}
+.b100{width:min(34px,40cqw);height:min(34px,40cqw);background-color:#F59E0B;border-radius:3px;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.4) 0 1px,transparent 1px 3.4px),repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 1px,transparent 1px 3.4px)}
+.b1000{width:min(30px,34cqw);height:min(30px,34cqw);background:#8A5CF6;border-radius:4px;box-shadow:5px -5px 0 #6a43d6;margin:5px 5px 0 0}
+.pvnum{text-align:center;font:600 clamp(40px,6vw,54px) Fredoka;margin-top:12px;letter-spacing:4px}
+.pvnum span{border-radius:10px;padding:0 2px}
+.pvexp{text-align:center;font:600 22px Fredoka;color:var(--accent)}
+.pvexp2{text-align:center;font-size:17px;color:var(--muted);font-weight:800}
+.pvwords{text-align:center;font-size:19px;font-style:italic;margin-top:6px}
+.pvmsg{text-align:center;font-weight:800;color:var(--sub);min-height:26px;margin-top:6px}
+@media(max-width:560px){.pv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.words{grid-template-columns:1fr;gap:4px}.words b{justify-self:start}.words span{margin-bottom:8px}}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.rung{background:var(--accent-soft);border-radius:18px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;container-type:inline-size;border:3px solid transparent}
+.rung .ico{height:64px;display:flex;align-items:flex-end;justify-content:center}
+.rung .lnum{font:600 clamp(26px,3.6vw,38px)/1 Fredoka;color:var(--accent)}
+.rung .lname{font-weight:900;font-size:15px}
+.rung .lcap{color:var(--muted);font-size:14px;line-height:1.35;font-weight:700}
+.times{text-align:center;font-weight:900;color:var(--accent);font-size:15px;margin:-2px 0 6px}
+.bundle-stage{min-height:120px;display:flex;align-items:center;justify-content:center;padding:8px}
+.bundle-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px;transition:gap .6s;max-width:100%}
+.bundle-row.squeeze{gap:0}
+.bundle-row .blk.big{transform:scale(1.35)}
+.keyidea{background:#fff;border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.5;border-left:6px solid var(--accent);margin-top:12px}
+.pvval{font:600 clamp(11px,1.4vw,14px)/1.25 Fredoka;color:var(--accent);min-height:2.5em;max-width:100%;white-space:nowrap}
+.pvunit{font-size:11px;color:var(--muted);font-weight:800;margin-top:-4px}
+@media(max-width:560px){.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.learn .wide{grid-column:1/-1}
+.slide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,64px));justify-content:center;gap:6px}
+.slide-grid div{aspect-ratio:1;border-radius:14px;background:#fff;display:grid;place-items:center;font:600 40px Fredoka}
+.slide-grid .lb{aspect-ratio:auto;height:auto;background:none;font:900 12px Nunito;color:var(--muted)}
+.slide-grid .z{color:#b9bccb}
+.slide-grid .s{color:var(--accent);background:#fff8d6;box-shadow:inset 0 0 0 3px var(--accent)}
+.pvq{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.pvq .ask{font-size:22px;font-weight:800;max-width:520px;line-height:1.4}
+.pvq .ask b{color:var(--accent)}
+.pvq .bign{font:600 clamp(48px,9vw,80px) Fredoka;letter-spacing:6px}
+.pvq .bign .mark{color:var(--accent);text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}
+.pvq .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pvq .chips span{background:var(--accent-soft);border-radius:14px;padding:10px 14px;font:600 24px Fredoka}
+.pvq .exp{font:600 clamp(28px,5vw,44px) Fredoka;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.card .lvl{background:var(--line);border-radius:999px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.card .prog{flex-wrap:wrap;gap:8px}.card .prog>span{white-space:nowrap}
+.card{display:flex;flex-direction:column}.card .prog{margin-top:auto}
+.ctrls .btn{white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo">
+    <div class="logo-ops"><span style="background:var(--add)">+</span><span style="background:var(--sub)">−</span><span style="background:var(--mul)">×</span><span style="background:var(--div)">÷</span></div>
+    <b>Math Steps</b>
+  </div>
+  <div class="spacer"></div>
+  <div class="langsw" id="langsw"><button data-lang="en">EN</button><button data-lang="es">ES</button></div>
+  <div class="star-total" id="starTotal">⭐ 0</div>
+</header>
+
+<main>
+  <section id="home">
+    <div class="hero">
+      <div>
+        <h1 data-i="home_title"></h1>
+        <p data-i="home_sub"></p>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="howto">
+      <div><b data-i="how1t"></b><span data-i="how1"></span></div>
+      <div><b data-i="how2t"></b><span data-i="how2"></span></div>
+      <div><b data-i="how3t"></b><span data-i="how3"></span></div>
+    </div>
+    <div class="teacher"><button id="teacherBtn"></button></div>
+  </section>
+
+  <section id="section" class="hidden">
+    <div class="sec-head">
+      <button class="back" id="backBtn" data-i="back"></button>
+      <div class="sec-sym" id="secSym">+</div>
+      <h1 id="secName"></h1>
+      <div class="levels" id="levels"></div>
+    </div>
+    <div class="level-info" id="levelInfo"></div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="learn" data-i="tab_learn"></button>
+      <button class="tab" data-tab="steps" data-i="tab_steps"></button>
+      <button class="tab" data-tab="practice" data-i="tab_practice"></button>
+    </div>
+
+    <div id="tab-learn" class="tabpane"></div>
+
+    <div id="tab-steps" class="tabpane hidden">
+      <div class="panel">
+        <div class="try-row">
+          <label id="tryLbl"></label>
+          <input class="numin" id="inA" inputmode="numeric" autocomplete="off">
+          <span class="try-op" id="tryOp">+</span>
+          <input class="numin" id="inB" inputmode="numeric" autocomplete="off">
+          <button class="btn" id="showBtn" data-i="show"></button>
+          <button class="btn ghost" id="randBtn"></button>
+          <div class="err" id="err"></div>
+        </div>
+        <div class="stage">
+          <div class="board-wrap"><div class="board" id="board"></div></div>
+          <div class="explain">
+            <div class="step-meta"><div class="dots" id="dots"></div><div class="step-count" id="stepCount"></div></div>
+            <div class="step-title" id="stepTitle"></div>
+            <div class="step-text" id="stepText"></div>
+            <div class="legend" id="legend"></div>
+            <div class="ctrls">
+              <button class="btn ghost" id="prevBtn" data-i="prev"></button>
+              <button class="btn ghost" id="replayBtn">↻</button>
+              <button class="btn ghost" id="playBtn"></button>
+              <button class="btn" id="nextBtn" data-i="next"></button>
+            </div>
+            <label class="toggle"><input type="checkbox" id="readAloud"> <span data-i="read"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-practice" class="tabpane hidden"></div>
+  </section>
+</main>
+
+<script>
+/* ============ language ============ */
+let STORE = {};
+try { STORE = JSON.parse(localStorage.getItem('mathsteps-v2') || '{}'); } catch(e) { STORE = {}; }
+function saveStore(){ try { localStorage.setItem('mathsteps-v2', JSON.stringify(STORE)); } catch(e){} }
+let LANG = STORE.lang || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en');
+const L = (en, es) => LANG === 'es' ? es : en;
+const tx = o => o[LANG];
+
+const PLS = {
+  en: { pl:['ones','tens','hundreds','thousands','ten thousands','hundred thousands'], pl1:['one','ten','hundred','thousand','ten thousand','hundred thousand'], sh:['O','T','H','Th','TTh','HTh'] },
+  es: { pl:['unidades','decenas','centenas','unidades de mil','decenas de mil','centenas de mil'], pl1:['unidad','decena','centena','unidad de mil','decena de mil','centena de mil'], sh:['U','D','C','UM','DM','CM'] },
+};
+const pl = i => PLS[LANG].pl[i], pl1 = i => PLS[LANG].pl1[i], short = i => PLS[LANG].sh[i];
+const colTitle = i => L(`${cap(pl(i))} column`, `Columna de las ${pl(i)}`);
+
+const I18N = {
+  home_title: ['Hi, math explorer!', '¡Hola, explorador de las matemáticas!'],
+  home_sub: ['Pick a topic. Learn the idea, watch each step move, then practice to earn stars and unlock the next level.', 'Elige un tema. Aprende la idea, mira cada paso en movimiento y practica para ganar estrellas y desbloquear el siguiente nivel.'],
+  how1t: ['1 · Learn 📖', '1 · Aprende 📖'], how1: ['See what the operation means with pictures you can play with.', 'Descubre qué significa cada operación con dibujos para jugar.'],
+  how2t: ['2 · Step by step 🎬', '2 · Paso a paso 🎬'], how2: ['Watch carrying, borrowing and bringing down happen one step at a time.', 'Mira cómo se lleva, se pide prestado y se baja, un paso a la vez.'],
+  how3t: ['3 · Practice ⭐', '3 · Practica ⭐'], how3: ['Get 7 of 10 stars to unlock the next level. Stuck? Tap “Show me how”.', 'Consigue 7 de 10 estrellas para desbloquear el siguiente nivel. ¿Atascado? Toca “Muéstrame cómo”.'],
+  back: ['← All topics', '← Todos los temas'],
+  tab_learn: ['📖 Learn', '📖 Aprende'], tab_steps: ['🎬 Step by step', '🎬 Paso a paso'], tab_practice: ['⭐ Practice', '⭐ Practica'],
+  try: ['Try a problem:', 'Prueba un problema:'], show: ['Show me! ▶', '¡Muéstrame! ▶'],
+  prev: ['◀ Back', '◀ Atrás'], next: ['Next ▶', 'Siguiente ▶'], read: ['🔊 Read each step aloud', '🔊 Leer cada paso en voz alta'],
+};
+function applyStatic(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = I18N[el.dataset.i]; if (v) el.textContent = LANG === 'es' ? v[1] : v[0]; });
+  document.querySelectorAll('#langsw button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  $('#teacherBtn').textContent = STORE.unlockAll ? L('🔒 Lock levels again', '🔒 Volver a bloquear los niveles') : L('Teacher or parent? Unlock all levels', '¿Docente o papá/mamá? Desbloquear todos los niveles');
+  $('#playBtn').textContent = S.timer ? L('⏸ Pause', '⏸ Pausa') : '▶ Auto';
+  $('#randBtn').textContent = L('🎲 New example', '🎲 Otro ejemplo');
+  $('#logo').title = L('Home', 'Inicio');
+}
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const R = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const dAt = (s, i) => { s = String(s); const k = s.length - 1 - i; return k >= 0 ? +s[k] : null; };
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 3200); }
+
+const SEC = {
+  add: { op:'+', c:'#1FA463', soft:'#E1F5EA', emoji:'🍎',
+    name:{en:'Adding', es:'Sumar'}, desc:{en:'Put groups together to find how many in all.', es:'Junta grupos para saber cuántos hay en total.'},
+    levels:{en:['No carrying','Carrying','Big numbers'], es:['Sin llevar','Llevando','Números grandes']},
+    info:{en:['2- and 3-digit numbers. No column adds up to more than 9, so nothing is carried.','2- and 3-digit numbers where a column adds up to 10 or more, so you carry.','4-digit numbers with carrying in two or more columns.'],
+          es:['Números de 2 y 3 dígitos. Ninguna columna pasa de 9, así que no se lleva nada.','Números de 2 y 3 dígitos donde una columna suma 10 o más, así que hay que llevar.','Números de 4 dígitos llevando en dos o más columnas.']} },
+  subtract: { op:'−', c:'#EF4F5A', soft:'#FDE6E7', emoji:'🍪',
+    name:{en:'Subtracting', es:'Restar'}, desc:{en:'Take away and find what is left.', es:'Quita y descubre cuántos quedan.'},
+    levels:{en:['No borrowing','Borrowing','Borrowing across 0'], es:['Sin pedir prestado','Pidiendo prestado','Prestado con ceros']},
+    info:{en:['2- and 3-digit numbers. Every top digit is big enough, so there is no borrowing.','2- and 3-digit numbers where you borrow from the next column.','3- and 4-digit numbers with zeros, so you borrow across a 0 (like 503 − 178).'],
+          es:['Números de 2 y 3 dígitos. Cada dígito de arriba alcanza, así que no se pide prestado.','Números de 2 y 3 dígitos donde hay que pedir prestado a la columna vecina.','Números de 3 y 4 dígitos con ceros, donde se pide prestado a través de un 0 (como 503 − 178).']} },
+  multiply: { op:'×', c:'#2F7CF6', soft:'#E2EDFF', emoji:'⭐',
+    name:{en:'Multiplying', es:'Multiplicar'}, desc:{en:'Fast adding of equal groups.', es:'Una forma rápida de sumar grupos iguales.'},
+    levels:{en:['Times tables','× 1 digit','× 2 digits'], es:['Tablas','× 1 dígito','× 2 dígitos']},
+    info:{en:['Times tables from 2 × 2 up to 10 × 10.','2- and 3-digit numbers times a 1-digit number, with carrying.','2- and 3-digit numbers times a 2-digit number.'],
+          es:['Tablas de multiplicar del 2 × 2 al 10 × 10.','Números de 2 y 3 dígitos por un número de 1 dígito, llevando.','Números de 2 y 3 dígitos por un número de 2 dígitos.']} },
+  divide: { op:'÷', c:'#8A5CF6', soft:'#EEE7FF', emoji:'🍓',
+    name:{en:'Dividing', es:'Dividir'}, desc:{en:'Share equally into groups.', es:'Reparte en grupos iguales.'},
+    levels:{en:['Division facts','Long division','Bigger division'], es:['Divisiones básicas','División larga','División más grande']},
+    info:{en:['Division facts with no remainder (like 56 ÷ 8).','Long division: 2- and 3-digit numbers ÷ a 1-digit number. Sometimes there is a remainder.','4-digit numbers ÷ a 1-digit number, or 3-digit numbers ÷ a 2-digit number.'],
+          es:['Divisiones básicas sin residuo (como 56 ÷ 8).','División larga: números de 2 y 3 dígitos ÷ un número de 1 dígito. A veces hay residuo.','Números de 4 dígitos ÷ 1 dígito, o de 3 dígitos ÷ 2 dígitos.']} },
+};
+SEC.place = { op:'123', c:'#0E9F9A', soft:'#DDF5F3', emoji:'🧱',
+  name:{en:'Place Value', es:'Valor posicional'}, desc:{en:'Ones, tens, hundreds, thousands: what each digit is worth.', es:'Unidades, decenas, centenas, unidades de mil: cuánto vale cada dígito.'},
+  levels:{en:['Ones & tens','Hundreds','Thousands'], es:['Unidades y decenas','Centenas','Unidades de mil']},
+  info:{en:['2-digit numbers: the ones place and the tens place.','3-digit numbers: ones, tens and hundreds, including zeros that hold a place.','4-digit numbers: up to the thousands place, including zeros that hold a place.'],
+        es:['Números de 2 dígitos: el lugar de las unidades y el de las decenas.','Números de 3 dígitos: unidades, decenas y centenas, con ceros que guardan el lugar.','Números de 4 dígitos: hasta las unidades de mil, con ceros que guardan el lugar.']} };
+const ORDER = ['place','add','subtract','multiply','divide'];
+const PASS = 7;
+const state = { sec:'add', level:1, tab:'learn' };
+
+/* ---------- progress & levels ---------- */
+const secObj = s => (STORE[s] = STORE[s] || {});
+const best = (s, l) => secObj(s)[l] || 0;
+function secStars(s){ return best(s,1) + best(s,2) + best(s,3); }
+function unlocked(s, l){ return l === 1 || !!STORE.unlockAll || best(s, l - 1) >= PASS; }
+function topUnlocked(s){ let l = 1; while (l < 3 && unlocked(s, l + 1)) l++; return l; }
+function updateStarTotal(){ $('#starTotal').textContent = '⭐ ' + ORDER.reduce((t,s) => t + secStars(s), 0); }
+
+/* ============ BOARD (step snapshots) ============ */
+const H = { cell:'var(--cell)', small:'calc(var(--cell) * .62)', line:'10px', label:'20px' };
+class Board {
+  constructor(cols, rows){ this.cols = cols; this.rows = rows.slice(); this.items = new Map(); this.anims = []; this.steps = []; }
+  k(r,c){ return r + '_' + c; }
+  ensure(r, h){ while (this.rows.length <= r) this.rows.push(H.cell); if (h) this.rows[r] = h; }
+  set(r, c, t, cls='', anim){ const key = this.k(r,c); this.items.set(key, {key, r, c, t:String(t), cls, type:'cell'}); if (anim) this.anims.push({key, ...anim}); return key; }
+  line(r, c, span, anim={type:'grow'}){ const key = 'L' + r + '_' + c; this.items.set(key, {key, r, c, span, type:'line'}); if (anim) this.anims.push({key, ...anim}); return key; }
+  addCls(key, cls, anim){ const it = this.items.get(key); if (!it) return; if (!(' '+it.cls+' ').includes(' '+cls+' ')) it.cls += ' ' + cls; if (anim) this.anims.push({key, ...anim}); }
+  delRow(r){ for (const [k,it] of [...this.items]) if (it.r === r && it.type === 'cell') this.items.delete(k); }
+  rowKeys(r){ return [...this.items.values()].filter(it => it.r === r && it.type === 'cell').map(it => it.key); }
+  step(title, text, opt={}){
+    this.steps.push({ title, text, cols:this.cols, items:[...this.items.values()].map(o => ({...o})), anims:this.anims, hl:opt.hl||[], hlCols:opt.hlCols||[], final:!!opt.final });
+    this.anims = [];
+  }
+  finalize(){ const rows = this.rows.slice(); this.steps.forEach(s => s.rows = rows); return this.steps; }
+}
+function labels(bd, row, W, n){ for (let i = 0; i < n; i++) bd.set(row, W - i, short(i), 'lbl'); }
+function putNum(bd, row, s, W, cls='num'){ const keys=[]; for (let i = 0; i < s.length; i++) keys.push(bd.set(row, W - i, dAt(s,i), cls)); return keys; }
+const DONE = () => L('You did it! 🎉', '¡Lo lograste! 🎉');
+
+/* ---------- ADDITION ---------- */
+function addCore(bd, X, Y, carryRow, resRow, W){
+  const n = Math.max(X.length, Y.length); let carry = 0;
+  for (let i = 0; i < n; i++){
+    const col = W - i, x = dAt(X,i), y = dAt(Y,i);
+    const sum = (x||0) + (y||0) + carry;
+    const parts = []; if (x !== null) parts.push(x); if (y !== null) parts.push(y);
+    let expr = parts.join(' + ');
+    if (carry){ expr += ' + <span class="c">1</span>'; bd.addCls(bd.k(carryRow,col), 'used'); }
+    let t = L(`Add the <b>${pl(i)}</b>: ${expr} = <b>${sum}</b>.`, `Suma las <b>${pl(i)}</b>: ${expr} = <b>${sum}</b>.`);
+    if (carry) t += L(` (Remember the <span class="c">1</span> we carried!)`, ` (¡No olvides el <span class="c">1</span> que llevamos!)`);
+    const rk = bd.set(resRow, col, sum % 10, 'res', {type:'pop'});
+    if (sum >= 10){
+      bd.set(carryRow, col - 1, 1, 'carry', {type:'fly', from:rk, delay:700, scale:1.8});
+      t += L(` ${sum} ${pl(i)} is <b>1 ${pl1(i+1)}</b> and <b>${sum%10} ${pl(i)}</b>. Write <b>${sum%10}</b> and <span class="c">carry the 1</span> to the ${pl(i+1)} column.`,
+             ` ${sum} ${pl(i)} son <b>1 ${pl1(i+1)}</b> y <b>${sum%10} ${pl(i)}</b>. Escribe <b>${sum%10}</b> y <span class="c">llevamos 1</span> a la columna de las ${pl(i+1)}.`);
+    } else t += L(` It's less than 10, so just write <b>${sum}</b>.`, ` Es menos de 10, así que solo escribe <b>${sum}</b>.`);
+    bd.step(colTitle(i), t, {hlCols:[col]});
+    carry = sum >= 10 ? 1 : 0;
+  }
+  if (carry){
+    const col = W - n, ck = bd.k(carryRow, col);
+    bd.addCls(ck, 'used');
+    bd.set(resRow, col, 1, 'res', {type:'fly', from:ck});
+    bd.step(colTitle(n), L(`The <b>${pl(n)}</b> column only has the carried <span class="c">1</span>. Bring it down and write <b>1</b>.`,
+                           `La columna de las <b>${pl(n)}</b> solo tiene el <span class="c">1</span> que llevamos. Bájalo y escribe <b>1</b>.`), {hlCols:[col]});
+  }
+}
+function genAdd(a, b){
+  const X = String(a), Y = String(b), S2 = String(a + b), W = Math.max(X.length, Y.length, S2.length);
+  const bd = new Board(W + 1, [H.label, H.small, H.cell, H.cell, H.line, H.cell]);
+  labels(bd, 0, W, W); putNum(bd, 2, X, W); putNum(bd, 3, Y, W); bd.set(3, 0, '+', 'op'); bd.line(4, 0, W + 1, null);
+  bd.step(L('Set it up', 'Prepara la suma'), L(`Write the numbers in columns: <b>ones</b> under ones, <b>tens</b> under tens. (O = ones, T = tens, H = hundreds.) We always start on the <b>right</b>, with the ones.`,
+    `Escribe los números en columnas: <b>unidades</b> debajo de unidades, <b>decenas</b> debajo de decenas. (U = unidades, D = decenas, C = centenas.) Siempre empezamos por la <b>derecha</b>, con las unidades.`));
+  addCore(bd, X, Y, 1, 5, W);
+  bd.step(DONE(), L(`<b>${a} + ${b} = ${a + b}</b>. The answer to an addition is called the <b>sum</b>.`, `<b>${a} + ${b} = ${a + b}</b>. La respuesta de una suma se llama <b>suma</b> o <b>total</b>.`), {hl:bd.rowKeys(5), final:true});
+  return bd.finalize();
+}
+
+/* ---------- SUBTRACTION ---------- */
+function genSub(a, b){
+  const X = String(a), Y = String(b), Rs = String(a - b), W = X.length;
+  const bd = new Board(W + 1, [H.label, H.small, H.small, H.cell, H.cell, H.line, H.cell]);
+  labels(bd, 0, W, W); putNum(bd, 3, X, W); putNum(bd, 4, Y, W); bd.set(4, 0, '−', 'op'); bd.line(5, 0, W + 1, null);
+  const cur = [...X].reverse().map(Number), layer = Array(W).fill(0), top = [];
+  for (let i = 0; i < W; i++) top[i] = bd.k(3, W - i);
+  const modify = (i, v, delay) => {
+    bd.addCls(top[i], 'struck', {type:'strike', delay});
+    const r = 2 - layer[i]; layer[i]++;
+    top[i] = bd.set(r, W - i, v, 'borrow', {type:'pop', delay:delay + 380});
+    cur[i] = v;
+  };
+  bd.step(L('Set it up', 'Prepara la resta'), L(`Put the bigger number, <b>${a}</b>, on top and line up the columns. We start on the <b>right</b>, with the ones, and take the bottom digit away from the top digit.`,
+    `Pon el número más grande, <b>${a}</b>, arriba y alinea las columnas. Empezamos por la <b>derecha</b>, con las unidades, y le quitamos el dígito de abajo al de arriba.`));
+  for (let i = 0; i < W; i++){
+    const col = W - i, y = dAt(Y, i);
+    if (y !== null && cur[i] < y){
+      let j = i + 1; while (cur[j] === 0) j++;
+      const old = cur[i];
+      let t = L(`<b>${old}</b> is smaller than <b>${y}</b>, so we can't take ${y} away. Time to <b>borrow</b>! `,
+                `<b>${old}</b> es menor que <b>${y}</b>, así que no podemos quitarle ${y}. ¡Hay que <b>pedir prestado</b>! `);
+      if (j === i + 1)
+        t += L(`Take 1 ${pl1(j)} from the ${pl(j)}: <b>${cur[j]}</b> becomes <b>${cur[j]-1}</b>. One ${pl1(j)} is 10 ${pl(i)}, so <b>${old}</b> becomes <b>${old + 10}</b>.`,
+               `Toma 1 ${pl1(j)} de las ${pl(j)}: <b>${cur[j]}</b> se convierte en <b>${cur[j]-1}</b>. Una ${pl1(j)} son 10 ${pl(i)}, así que <b>${old}</b> se convierte en <b>${old + 10}</b>.`);
+      else
+        t += L(`The ${pl(i+1)} column has <b>0</b>, so there's nothing to borrow there. Go left to the ${pl(j)}: <b>${cur[j]}</b> becomes <b>${cur[j]-1}</b>. Each 0 on the way becomes 10, then passes 1 along, so it becomes <b>9</b>. Last, <b>${old}</b> becomes <b>${old + 10}</b>.`,
+               `La columna de las ${pl(i+1)} tiene <b>0</b>, así que ahí no hay nada que prestar. Vamos a la izquierda, a las ${pl(j)}: <b>${cur[j]}</b> se convierte en <b>${cur[j]-1}</b>. Cada 0 en el camino se vuelve 10 y luego presta 1, así que queda en <b>9</b>. Por último, <b>${old}</b> se convierte en <b>${old + 10}</b>.`);
+      let d = 0; modify(j, cur[j] - 1, d);
+      for (let k = j - 1; k > i; k--){ d += 750; modify(k, 9, d); }
+      d += 750; modify(i, old + 10, d);
+      const cols = []; for (let k = i; k <= j; k++) cols.push(W - k);
+      bd.step(L(`Borrow from the ${pl(j)}`, `Pedir prestado a las ${pl(j)}`), t, {hlCols:cols});
+    }
+    const diff = cur[i] - (y || 0);
+    let t;
+    if (i < Rs.length){
+      bd.set(6, col, diff, 'res', {type:'pop'});
+      t = y !== null ? L(`Subtract the <b>${pl(i)}</b>: ${cur[i]} − ${y} = <b>${diff}</b>. Write ${diff}.`, `Resta las <b>${pl(i)}</b>: ${cur[i]} − ${y} = <b>${diff}</b>. Escribe ${diff}.`)
+                     : L(`There is nothing to take away in the <b>${pl(i)}</b>, so just bring down the <b>${diff}</b>.`, `No hay nada que quitar en las <b>${pl(i)}</b>, así que solo baja el <b>${diff}</b>.`);
+    } else {
+      const what = y !== null ? `${cur[i]} − ${y} = 0` : L('only 0 is left', 'solo queda 0');
+      t = L(`${cap(pl(i))}: ${what}. We don't write a 0 at the very front of a number, so leave it empty.`, `${cap(pl(i))}: ${what}. No escribimos un 0 al principio de un número, así que lo dejamos vacío.`);
+    }
+    bd.step(colTitle(i), t, {hlCols:[col]});
+  }
+  bd.step(DONE(), L(`<b>${a} − ${b} = ${a - b}</b>. The answer to a subtraction is called the <b>difference</b>.<br>Check it by adding: ${a - b} + ${b} = ${a} ✔`,
+                    `<b>${a} − ${b} = ${a - b}</b>. La respuesta de una resta se llama <b>diferencia</b>.<br>Compruébalo sumando: ${a - b} + ${b} = ${a} ✔`), {hl:bd.rowKeys(6), final:true});
+  return bd.finalize();
+}
+
+/* ---------- MULTIPLICATION ---------- */
+function mulPass(bd, X, m, row, shift, carryRow, W, xKeys, mKey, prefix=''){
+  let carry = 0;
+  for (let i = 0; i < X.length; i++){
+    const x = dAt(X, i), col = W - i - shift, last = i === X.length - 1;
+    const p = x * m, tot = p + carry;
+    let t = `${prefix}<b>${x} × ${m} = ${p}</b>`;
+    if (carry){ t += L(`, plus the carried <span class="c">${carry}</span> makes <b>${tot}</b>`, `, más el <span class="c">${carry}</span> que llevamos, da <b>${tot}</b>`); bd.addCls(bd.k(carryRow, W - i), 'used'); }
+    t += '.';
+    if (last){
+      const T = String(tot);
+      for (let k = 0; k < T.length; k++) bd.set(row, col - k, dAt(T,k), 'res', {type:'pop', delay:k * 200});
+      t += tot >= 10 && X.length > 1 ? L(` This is the last digit, so write the whole <b>${tot}</b>.`, ` Es el último dígito, así que escribe todo el <b>${tot}</b>.`) : L(` Write <b>${tot}</b>.`, ` Escribe <b>${tot}</b>.`);
+    } else if (tot >= 10){
+      const rk = bd.set(row, col, tot % 10, 'res', {type:'pop'});
+      const cv = Math.floor(tot / 10);
+      bd.set(carryRow, W - i - 1, cv, 'carry', {type:'fly', from:rk, delay:700, scale:1.8});
+      t += L(` Write <b>${tot % 10}</b> and <span class="c">carry the ${cv}</span> to the next column.`, ` Escribe <b>${tot % 10}</b> y <span class="c">llevamos ${cv}</span> a la siguiente columna.`);
+    } else {
+      bd.set(row, col, tot, 'res', {type:'pop'});
+      t += L(` Write <b>${tot}</b>.`, ` Escribe <b>${tot}</b>.`);
+    }
+    bd.step(X.length > 1 ? L(`${cap(pl(i))} digit × ${m}`, `Dígito de las ${pl(i)} × ${m}`) : L('Multiply', 'Multiplica'), t, {hlCols:[W - i], hl:[xKeys[i], mKey]});
+    carry = last ? 0 : Math.floor(tot / 10);
+  }
+}
+function genMul(a, b){
+  const X = String(a), Y = String(b), P = String(a * b), W = Math.max(X.length, Y.length, P.length);
+  const doneText = rowN => L(`<b>${a} × ${b} = ${a * b}</b>. The answer to a multiplication is called the <b>product</b>.`, `<b>${a} × ${b} = ${a * b}</b>. La respuesta de una multiplicación se llama <b>producto</b>.`);
+  if (Y.length === 1){
+    const bd = new Board(W + 1, [H.label, H.small, H.cell, H.cell, H.line, H.cell]);
+    labels(bd, 0, W, W); const xk = putNum(bd, 2, X, W); const [mk] = putNum(bd, 3, Y, W); bd.set(3, 0, '×', 'op'); bd.line(4, 0, W + 1, null);
+    bd.step(L('Set it up', 'Prepara la multiplicación'), X.length > 1
+      ? L(`Write <b>${a}</b> on top and <b>${b}</b> under its ones. We multiply <b>each digit</b> of ${a} by ${b}, starting with the ones on the right.`,
+          `Escribe <b>${a}</b> arriba y <b>${b}</b> debajo de sus unidades. Multiplicamos <b>cada dígito</b> de ${a} por ${b}, empezando por las unidades a la derecha.`)
+      : L(`<b>${a} × ${b}</b> means <b>${a} groups of ${b}</b>: ${Array(a).fill(b).join(' + ')}. Let's find it!`,
+          `<b>${a} × ${b}</b> significa <b>${a} grupos de ${b}</b>: ${Array(a).fill(b).join(' + ')}. ¡Vamos a encontrarlo!`));
+    mulPass(bd, X, b, 5, 0, 1, W, xk, mk);
+    bd.step(DONE(), doneText(), {hl:bd.rowKeys(5), final:true});
+    return bd.finalize();
+  }
+  const b0 = dAt(Y,0), b1 = dAt(Y,1);
+  const bd = new Board(W + 1, [H.label, H.small, H.cell, H.cell, H.line, H.small, H.cell, H.cell, H.line, H.cell]);
+  labels(bd, 0, W, W); const xk = putNum(bd, 2, X, W); const yk = putNum(bd, 3, Y, W); bd.set(3, 0, '×', 'op'); bd.line(4, 0, W + 1, null);
+  bd.step(L('Set it up', 'Prepara la multiplicación'), L(`<b>${b}</b> has two digits: <b>${b1}</b> tens and <b>${b0}</b> ones. We'll multiply ${a} by the <b>${b0}</b>, then by the <b>${b1}0</b>, and then add the two answers.`,
+    `<b>${b}</b> tiene dos dígitos: <b>${b1}</b> decenas y <b>${b0}</b> unidades. Multiplicaremos ${a} por el <b>${b0}</b>, luego por el <b>${b1}0</b>, y después sumaremos las dos respuestas.`));
+  mulPass(bd, X, b0, 6, 0, 1, W, xk, yk[0], L('Part 1: ', 'Parte 1: '));
+  bd.delRow(1); bd.addCls(yk[0], 'used');
+  bd.set(7, W, 0, 'zero', {type:'pop'});
+  bd.step(L('Part 2: the tens digit', 'Parte 2: el dígito de las decenas'), L(`Now multiply by the <b>${b1}</b>. It's in the tens place, so it really means <b>${b1 * 10}</b>. That's why we first write a <b>0</b> in the ones place as a <b>placeholder</b>. We also erase the old carries.`,
+    `Ahora multiplica por el <b>${b1}</b>. Está en el lugar de las decenas, así que en realidad vale <b>${b1 * 10}</b>. Por eso primero escribimos un <b>0</b> en las unidades para <b>guardar el lugar</b>. También borramos lo que llevábamos antes.`), {hlCols:[W]});
+  mulPass(bd, X, b1, 7, 1, 1, W, xk, yk[1], L('Part 2: ', 'Parte 2: '));
+  bd.delRow(1);
+  bd.set(7, 0, '+', 'op', {type:'pop'}); bd.line(8, 0, W + 1);
+  bd.step(L('Part 3: add them up', 'Parte 3: suma todo'), L(`Now <b>add</b> the two answers: ${a * b0} + ${a * b1 * 10}. Add column by column from the right, just like in addition.`,
+    `Ahora <b>suma</b> las dos respuestas: ${a * b0} + ${a * b1 * 10}. Suma columna por columna desde la derecha, igual que en la suma.`));
+  addCore(bd, String(a * b0), String(a * b1 * 10), 5, 9, W);
+  bd.step(DONE(), doneText(), {hl:bd.rowKeys(9), final:true});
+  return bd.finalize();
+}
+
+/* ---------- DIVISION ---------- */
+function genDiv(a, d){
+  const X = String(a), D = String(d), off = D.length + 1, finalRem = a % d, Q = Math.floor(a / d);
+  const bd = new Board(off + X.length + (finalRem ? 1 : 0), [H.cell, H.line, H.cell]);
+  const c = k => off + k;
+  const dk = []; for (let k = 0; k < D.length; k++) dk.push(bd.set(2, k, D[k], 'divisor'));
+  bd.set(2, D.length, ')', 'bracket'); bd.line(1, D.length, X.length + 1, null);
+  const xk = []; for (let k = 0; k < X.length; k++) xk.push(bd.set(2, c(k), X[k], 'num'));
+  const T = { div:L('Divide','Dividir'), mul:L('Multiply','Multiplicar'), sub:L('Subtract','Restar'), down:L('Bring down','Bajar') };
+  bd.step(L('Set it up', 'Prepara la división'), L(`How many groups of <b>${d}</b> fit in <b>${a}</b>? The number inside is the <b>dividend</b>, the number outside is the <b>divisor</b>. Long division repeats 4 steps: <b>Divide → Multiply → Subtract → Bring down</b>. We start on the <b>left</b>.`,
+    `¿Cuántos grupos de <b>${d}</b> caben en <b>${a}</b>? El número de adentro es el <b>dividendo</b> y el de afuera es el <b>divisor</b>. La división larga repite 4 pasos: <b>Dividir → Multiplicar → Restar → Bajar</b>. Empezamos por la <b>izquierda</b>.`), {hl:dk});
+  let pos = 0, portion = +X[0];
+  while (portion < d && pos < X.length - 1){ pos++; portion = portion * 10 + +X[pos]; }
+  let pKeys = xk.slice(0, pos + 1);
+  const whereT = L('Where do we start?', '¿Dónde empezamos?');
+  if (pos > 0) bd.step(whereT, L(`${d} can't fit into <b>${X.slice(0, pos)}</b> — it's too small. So we use the first ${pos + 1} digits together: <b>${portion}</b>.`,
+                                 `${d} no cabe en <b>${X.slice(0, pos)}</b>, es muy pequeño. Así que usamos los primeros ${pos + 1} dígitos juntos: <b>${portion}</b>.`), {hl:pKeys});
+  else bd.step(whereT, L(`Look at the first digit: <b>${portion}</b>. ${d} fits into ${portion}, so we start right here.`, `Mira el primer dígito: <b>${portion}</b>. ${d} cabe en ${portion}, así que empezamos aquí.`), {hl:pKeys});
+  let row = 2, rem = 0;
+  for (;;){
+    const q = Math.floor(portion / d);
+    const qk = bd.set(0, c(pos), q, 'quo', {type:'pop'});
+    if (q === 0){
+      bd.step(T.div, L(`<b>Divide:</b> How many ${d}s fit into <b>${portion}</b>? None! ${portion} is smaller than ${d}, so write <b>0</b> on top.`,
+                       `<b>Dividir:</b> ¿Cuántas veces cabe ${d} en <b>${portion}</b>? ¡Ninguna! ${portion} es menor que ${d}, así que escribe <b>0</b> arriba.`), {hl:[...pKeys, qk]});
+      if (pos < X.length - 1){
+        pos++;
+        const bk = bd.set(row, c(pos), X[pos], 'down', {type:'fly', from:xk[pos]});
+        bd.addCls(xk[pos], 'src');
+        portion = portion * 10 + +X[pos]; pKeys = [...pKeys, bk];
+        bd.step(T.down, L(`<b>Bring down</b> the next digit, <b>${X[pos]}</b>. Now we have <b>${portion}</b>. Divide again!`, `<b>Baja</b> el siguiente dígito, <b>${X[pos]}</b>. Ahora tenemos <b>${portion}</b>. ¡Divide otra vez!`), {hl:pKeys});
+        continue;
+      }
+      rem = portion; break;
+    }
+    bd.step(T.div, L(`<b>Divide:</b> How many times does ${d} fit into <b>${portion}</b>?<br>${d} × ${q} = ${d * q} ✔ &nbsp; ${d} × ${q + 1} = ${d * (q + 1)} is too big.<br>So write <b>${q}</b> on top.`,
+                     `<b>Dividir:</b> ¿Cuántas veces cabe ${d} en <b>${portion}</b>?<br>${d} × ${q} = ${d * q} ✔ &nbsp; ${d} × ${q + 1} = ${d * (q + 1)} es demasiado.<br>Así que escribe <b>${q}</b> arriba.`), {hl:[...pKeys, qk, ...dk]});
+    const prod = d * q, P = String(prod);
+    bd.ensure(row + 1, H.cell); bd.ensure(row + 2, H.line); bd.ensure(row + 3, H.cell);
+    const pk = []; for (let i = 0; i < P.length; i++) pk.push(bd.set(row + 1, c(pos) - i, dAt(P,i), 'prod', {type:'pop', delay:i * 120}));
+    bd.set(row + 1, c(pos) - P.length, '−', 'op', {type:'pop'});
+    bd.step(T.mul, L(`<b>Multiply:</b> ${q} × ${d} = <b>${prod}</b>. Write it under <b>${portion}</b>.`, `<b>Multiplicar:</b> ${q} × ${d} = <b>${prod}</b>. Escríbelo debajo de <b>${portion}</b>.`), {hl:[qk, ...dk, ...pk]});
+    rem = portion - prod;
+    bd.line(row + 2, c(pos) - P.length, P.length + 1);
+    const RS = String(rem), rk = [];
+    for (let i = 0; i < RS.length; i++) rk.push(bd.set(row + 3, c(pos) - i, dAt(RS,i), 'rem', {type:'pop', delay:350}));
+    bd.step(T.sub, L(`<b>Subtract:</b> ${portion} − ${prod} = <b>${rem}</b>.<br>${rem} is smaller than ${d}, so ${q} was the right choice. ✔`,
+                     `<b>Restar:</b> ${portion} − ${prod} = <b>${rem}</b>.<br>${rem} es menor que ${d}, así que ${q} era correcto. ✔`), {hl:rk});
+    row += 3;
+    if (pos < X.length - 1){
+      pos++;
+      const bk = bd.set(row, c(pos), X[pos], 'down', {type:'fly', from:xk[pos]});
+      bd.addCls(xk[pos], 'src');
+      portion = rem * 10 + +X[pos]; pKeys = [...rk, bk];
+      bd.step(T.down, L(`<b>Bring down</b> the next digit, <b>${X[pos]}</b>, and write it next to the ${rem}. Now we have <b>${portion}</b>.<br>Start again: Divide, Multiply, Subtract, Bring down!`,
+                        `<b>Baja</b> el siguiente dígito, <b>${X[pos]}</b>, y escríbelo junto al ${rem}. Ahora tenemos <b>${portion}</b>.<br>Otra vez: ¡Dividir, Multiplicar, Restar, Bajar!`), {hl:pKeys});
+    } else break;
+  }
+  if (finalRem){
+    bd.set(0, off + X.length, 'R' + finalRem, 'rtxt', {type:'pop'});
+    bd.step(DONE(), L(`There are no more digits to bring down. The <b>${rem}</b> left over is the <b>remainder</b>.<br><b>${a} ÷ ${d} = ${Q} R ${finalRem}</b><br>Check: ${Q} × ${d} + ${finalRem} = ${a} ✔`,
+                      `Ya no hay más dígitos que bajar. El <b>${rem}</b> que sobra es el <b>residuo</b>.<br><b>${a} ÷ ${d} = ${Q} R ${finalRem}</b><br>Comprueba: ${Q} × ${d} + ${finalRem} = ${a} ✔`), {hl:bd.rowKeys(0), final:true});
+  } else {
+    bd.step(DONE(), L(`Nothing is left over, so there is no remainder.<br><b>${a} ÷ ${d} = ${Q}</b>. The answer is called the <b>quotient</b>.<br>Check: ${Q} × ${d} = ${a} ✔`,
+                      `No sobra nada, así que no hay residuo.<br><b>${a} ÷ ${d} = ${Q}</b>. La respuesta se llama <b>cociente</b>.<br>Comprueba: ${Q} × ${d} = ${a} ✔`), {hl:bd.rowKeys(0), final:true});
+  }
+  return bd.finalize();
+}
+
+/* ============ RENDER + ANIMATION ============ */
+const S = { steps:[], i:0, timer:null, prob:null };
+function renderBoard(st, animate){
+  const b = $('#board'); b.innerHTML = '';
+  b.style.gridTemplateColumns = `repeat(${st.cols}, var(--cell))`;
+  b.style.gridTemplateRows = st.rows.join(' ');
+  st.hlCols.forEach(cIdx => { const d = document.createElement('div'); d.className = 'colhl'; d.style.gridColumn = cIdx + 1; d.style.gridRow = '1 / -1'; b.append(d); });
+  const els = {};
+  st.items.forEach(it => {
+    const d = document.createElement('div');
+    if (it.type === 'line'){ d.className = 'hline'; d.style.gridRow = it.r + 1; d.style.gridColumn = `${it.c + 1} / span ${it.span}`; }
+    else { d.className = 'cell ' + it.cls + (st.hl.includes(it.key) ? ' hl' : ''); d.style.gridRow = it.r + 1; d.style.gridColumn = it.c + 1; d.textContent = it.t; }
+    els[it.key] = d; b.append(d);
+  });
+  if (animate) requestAnimationFrame(() => st.anims.forEach(a => runAnim(a, els)));
+}
+function runAnim(a, els){
+  const e = els[a.key]; if (!e) return;
+  const delay = a.delay || 0;
+  try {
+    if (a.type === 'pop')
+      e.animate([{transform:'scale(0)', opacity:0}, {transform:'scale(1.35)', opacity:1, offset:.6}, {transform:'scale(1)', opacity:1}], {duration:520, delay, fill:'backwards', easing:'ease-out'});
+    else if (a.type === 'fly'){
+      const s = els[a.from];
+      if (!s){ runAnim({...a, type:'pop'}, els); return; }
+      const r1 = s.getBoundingClientRect(), r2 = e.getBoundingClientRect();
+      const dx = (r1.left + r1.width/2) - (r2.left + r2.width/2), dy = (r1.top + r1.height/2) - (r2.top + r2.height/2);
+      const sc = a.scale || 1;
+      e.animate([
+        {transform:`translate(${dx}px,${dy}px) scale(${sc})`, opacity:0},
+        {transform:`translate(${dx}px,${dy}px) scale(${sc})`, opacity:1, offset:.18},
+        {transform:`translate(${dx*.5}px,${dy*.5 - 30}px) scale(${(sc+1)/2})`, opacity:1, offset:.6},
+        {transform:'none', opacity:1}
+      ], {duration:1100, delay, fill:'backwards', easing:'ease-in-out'});
+      e.animate([{background:'#FFE58F'},{background:'transparent'}], {duration:900, delay:delay + 1100});
+    }
+    else if (a.type === 'strike'){ e.style.setProperty('--d', delay + 'ms'); e.classList.add('strike-anim'); }
+    else if (a.type === 'grow')
+      e.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:450, delay, fill:'backwards', easing:'ease-out'});
+  } catch(err){}
+}
+function showStep(animate){
+  const st = S.steps[S.i]; if (!st) return;
+  renderBoard(st, animate);
+  $('#stepTitle').innerHTML = st.title;
+  $('#stepText').innerHTML = st.text;
+  $('#stepCount').textContent = L(`Step ${S.i + 1} of ${S.steps.length}`, `Paso ${S.i + 1} de ${S.steps.length}`);
+  $('#dots').innerHTML = S.steps.map((_, k) => `<i class="${k < S.i ? 'done' : k === S.i ? 'now' : ''}" data-k="${k}"></i>`).join('');
+  $('#prevBtn').disabled = S.i === 0;
+  $('#nextBtn').disabled = S.i === S.steps.length - 1;
+  if (animate && st.final) setTimeout(() => confetti(50), 400);
+  if (animate && $('#readAloud').checked) speak(st.title + '. ' + st.text);
+}
+function loadProblem(a, b, keepIndex){
+  stopAuto(); S.prob = [a, b];
+  const idx = S.i; S.steps = STEPGEN[state.sec](a, b);
+  S.i = keepIndex ? Math.min(idx, S.steps.length - 1) : 0;
+  showStep(!keepIndex);
+}
+function nextStep(){ if (S.i < S.steps.length - 1){ S.i++; showStep(true); return true; } return false; }
+function prevStep(){ if (S.i > 0){ S.i--; showStep(false); } }
+function stopAuto(){ clearInterval(S.timer); S.timer = null; $('#playBtn').textContent = '▶ Auto'; }
+function toggleAuto(){
+  if (S.timer){ stopAuto(); return; }
+  if (S.i === S.steps.length - 1){ S.i = 0; showStep(true); }
+  S.timer = setInterval(() => { if (!nextStep() || S.i === S.steps.length - 1) stopAuto(); }, $('#readAloud').checked ? 7500 : 3600);
+  $('#playBtn').textContent = L('⏸ Pause', '⏸ Pausa');
+}
+function speak(html){
+  try {
+    const tmp = document.createElement('div'); tmp.innerHTML = html.replace(/<br>/g, '. ');
+    let txt = tmp.textContent.replace(/✔|🎉|&nbsp;/g, ' ').replace(/→/g, ', ');
+    txt = LANG === 'es'
+      ? txt.replace(/−/g, ' menos ').replace(/×/g, ' por ').replace(/÷/g, ' entre ').replace(/\bR (\d)/g, 'residuo $1')
+      : txt.replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\bR (\d)/g, 'remainder $1');
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = LANG === 'es' ? 'es-419' : 'en-US'; u.rate = .92; speechSynthesis.speak(u);
+  } catch(e){}
+}
+function confetti(n){
+  const cols = ['#1FA463','#EF4F5A','#2F7CF6','#8A5CF6','#F59E0B','#FFC53D'];
+  for (let i = 0; i < n; i++){
+    const d = document.createElement('div'); d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = pick(cols);
+    document.body.append(d);
+    try {
+      const an = d.animate([{transform:'translate(0,0) rotate(0)'}, {transform:`translate(${R(-120,120)}px, ${innerHeight + 60}px) rotate(${R(200,900)}deg)`}], {duration:R(1400,2700), delay:R(0,300), easing:'cubic-bezier(.25,.6,.4,1)'});
+      an.onfinish = () => d.remove();
+    } catch(e){ d.remove(); }
+  }
+}
+
+/* ============ PROBLEM GENERATORS (true to each level) ============ */
+function addCarries(a, b){ let c = 0, n = 0; for (let i = 0; i < Math.max(String(a).length, String(b).length); i++){ const s = (dAt(a,i)||0) + (dAt(b,i)||0) + c; c = s >= 10 ? 1 : 0; n += c; } return n; }
+function subInfo(a, b){ // {borrow, acrossZero}
+  const cur = [...String(a)].reverse().map(Number); let borrow = false, zero = false;
+  for (let i = 0; i < cur.length; i++){
+    const y = dAt(b, i) || 0;
+    if (cur[i] < y){ borrow = true; let j = i + 1; if (cur[j] === 0) zero = true; while (cur[j] === 0){ cur[j] = 9; j++; } cur[j]--; cur[i] += 10; }
+  }
+  return {borrow, zero};
+}
+function mulCarries(a, m){ let c = 0; const s = String(a); for (let i = 0; i < s.length - 1; i++){ c = Math.floor((dAt(s,i) * m + c) / 10); if (c) return true; } return false; }
+function until(make, ok){ for (let t = 0; t < 5000; t++){ const p = make(); if (ok(...p)) return p; } return make(); }
+const GEN = {
+  add(L){
+    if (L === 1){ const len = R(2,3); let a = '', b = ''; for (let i = 0; i < len; i++){ const x = R(i ? 0 : 1, 8); const y = R(i ? 0 : 1, 9 - x); a += x; b += y; } return [+a, +b]; }
+    if (L === 2) return until(() => Math.random() < .5 ? [R(15,99), R(15,99)] : [R(100,699), R(100,299)], (a,b) => addCarries(a,b) >= 1 && a + b < 1000);
+    return until(() => [R(1000,7999), R(1000,1999)], (a,b) => addCarries(a,b) >= 2);
+  },
+  subtract(L){
+    if (L === 1){ const len = R(2,3); let a = '', b = ''; for (let i = 0; i < len; i++){ const x = R(i ? 0 : 2, 9); const y = R(i ? 0 : 1, i ? x : x - 1); a += x; b += y; } return [+a, +b]; }
+    if (L === 2) return until(() => { if (Math.random() < .5){ const a = R(30,99); return [a, R(11, a - 1)]; } const a = R(200,999); return [a, R(100, a - 1)]; }, (a,b) => { const s = subInfo(a,b); return s.borrow && !s.zero; });
+    return until(() => { if (Math.random() < .6){ const a = R(2,9) * 100 + R(0,9); return [a, R(101, a - 1)]; } const a = R(2,9) * 1000 + R(0,9) * 100 + R(0,9) * (Math.random() < .5 ? 0 : 10) + R(0,9); return [a, R(1000, a - 1)]; },
+                 (a,b) => subInfo(a,b).zero);
+  },
+  multiply(L){
+    if (L === 1) return [R(2,10), R(2,10)];
+    if (L === 2) return until(() => [Math.random() < .55 ? R(12,99) : R(102,899), R(2,9)], (a,m) => mulCarries(a,m));
+    return until(() => [R(12,299), R(12,49)], (a,b) => b % 10 !== 0);
+  },
+  divide(L){
+    if (L === 1){ const d = R(2,10), q = R(2,10); return [d * q, d]; }
+    if (L === 2){ const d = R(2,9); return [R(Math.max(20, d * 3), 999), d]; }
+    if (Math.random() < .55){ const d = R(3,9); return [R(1000, 9999), d]; }
+    const d = R(11, 25); return [R(d * 10, 999), d];
+  }
+};
+/* ---------- PLACE VALUE ---------- */
+function numWords(n){
+  if (LANG === 'es'){
+    const U = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+    const D = ['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+    const C = ['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+    const u100 = x => x < 30 ? U[x] : D[Math.floor(x/10)] + (x % 10 ? ' y ' + U[x % 10] : '');
+    const u1000 = x => x === 100 ? 'cien' : x >= 100 ? C[Math.floor(x/100)] + (x % 100 ? ' ' + u100(x % 100) : '') : u100(x);
+    if (n < 1000) return u1000(n);
+    const th = Math.floor(n / 1000), r = n % 1000;
+    const thw = th === 1 ? 'mil' : u1000(th).replace(/veintiuno$/, 'veintiún').replace(/uno$/, 'un') + ' mil';
+    return thw + (r ? ' ' + u1000(r) : '');
+  }
+  const O = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const T = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const u100 = x => x < 20 ? O[x] : T[Math.floor(x/10)] + (x % 10 ? '-' + O[x % 10] : '');
+  const u1000 = x => x >= 100 ? O[Math.floor(x/100)] + ' hundred' + (x % 100 ? ' ' + u100(x % 100) : '') : u100(x);
+  if (n < 1000) return u1000(n);
+  const th = Math.floor(n / 1000), r = n % 1000;
+  return u1000(th) + ' thousand' + (r ? ' ' + u1000(r) : '');
+}
+const nPl = (d, i) => `${d} ${d === 1 ? pl1(i) : pl(i)}`;
+function genPlace(n){
+  const X = String(n), W = X.length;
+  const nz = [...X].map((d, idx) => ({d:+d, i:W - 1 - idx})).filter(o => o.d > 0);
+  const rows = [H.label, H.cell, H.line, ...nz.map(() => H.cell)];
+  if (nz.length > 1) rows.push(H.line, H.cell);
+  const bd = new Board(W + 1, rows);
+  const dk = []; for (let idx = 0; idx < W; idx++) dk.push(bd.set(1, idx + 1, X[idx], 'num'));
+  for (let i = 0; i < W; i++) bd.set(0, W - i, short(i), 'lbl', {type:'pop', delay:(W - 1 - i) * 250 + 300});
+  const names = Array.from({length:W}, (_, i) => pl(i)).join(', ');
+  bd.step(L('Every digit has a place', 'Cada dígito tiene un lugar'),
+    L(`<b>${n}</b> has <b>${W}</b> digit${W > 1 ? 's' : ''}. Each digit sits in a <b>place</b>. Starting from the <b>right</b>, the places are: <b>${names}</b>.<br>Each place counts something different: ${Array.from({length:W}, (_, i) => i === 0 ? '<b>ones</b> count 1s' : `<b>${pl(i)}</b> count groups of ${10 ** i}`).join(', ')}.`,
+      `<b>${n}</b> tiene <b>${W}</b> dígito${W > 1 ? 's' : ''}. Cada dígito ocupa un <b>lugar</b>. Empezando por la <b>derecha</b>, los lugares son: <b>${names}</b>.<br>Cada lugar cuenta algo distinto: ${Array.from({length:W}, (_, i) => i === 0 ? 'las <b>unidades</b> cuentan de 1 en 1' : `las <b>${pl(i)}</b> cuentan grupos de ${10 ** i}`).join(', ')}.`));
+  let r = 3;
+  for (let idx = 0; idx < W; idx++){
+    const d = +X[idx], i = W - 1 - idx, col = idx + 1, val = d * 10 ** i;
+    if (d === 0){
+      bd.step(L(`The ${pl(i)} place`, `El lugar de las ${pl(i)}`),
+        L(`The <b>0</b> is in the <b>${pl(i)}</b> place. It means there are <b>no ${pl(i)}</b>. The 0 still matters: it <b>holds the place</b>, so the other digits stay in the right columns.`,
+          `El <b>0</b> está en el lugar de las <b>${pl(i)}</b>. Significa que <b>no hay ${pl(i)}</b>. ¡Pero el 0 es importante! <b>Guarda el lugar</b> para que los otros dígitos queden en su columna.`),
+        {hlCols:[col], hl:[dk[idx]]});
+      continue;
+    }
+    bd.set(r, col, d, 'res', {type:'fly', from:dk[idx]});
+    for (let z = 1; z <= i; z++) bd.set(r, col + z, 0, 'zero', {type:'pop', delay:900 + z * 180});
+    let t = i === 0
+      ? L(`The <b>${d}</b> is in the <b>ones</b> place. The ones place counts single things, each worth 1, so <b>${nPl(d, 0)}</b> = <b>${val}</b>.`,
+          `El <b>${d}</b> está en el lugar de las <b>unidades</b>. Las unidades cuentan cosas sueltas que valen 1 cada una, así que <b>${nPl(d, 0)}</b> = <b>${val}</b>.`)
+      : L(`The <b>${d}</b> is in the <b>${pl(i)}</b> place. The ${pl(i)} place counts <b>groups of ${10 ** i}</b>, so <b>${nPl(d, i)}</b> = ${d} × ${10 ** i} = <b>${val}</b>.`,
+          `El <b>${d}</b> está en el lugar de las <b>${pl(i)}</b>. Las ${pl(i)} cuentan <b>grupos de ${10 ** i}</b>, así que <b>${nPl(d, i)}</b> = ${d} × ${10 ** i} = <b>${val}</b>.`);
+    if (i > 0) t += L(` That's why we write ${i === 1 ? 'one zero' : i + ' zeros'} after it.`, ` Por eso escribimos ${i === 1 ? 'un cero' : i + ' ceros'} después.`);
+    bd.step(L(`The ${pl(i)} place`, `El lugar de las ${pl(i)}`), t, {hlCols:[col], hl:[dk[idx]]});
+    r++;
+  }
+  const exp = nz.map(o => o.d * 10 ** o.i).join(' + ');
+  if (nz.length > 1){
+    bd.set(r - 1, 0, '+', 'op', {type:'pop'}); bd.line(r, 0, W + 1);
+    const tk = []; for (let idx = 0; idx < W; idx++) tk.push(bd.set(r + 1, idx + 1, X[idx], 'res', {type:'pop', delay:400 + idx * 150}));
+    bd.step(L('Put it back together', 'Vuelve a juntarlo'),
+      L(`Add the values and you get the number back: ${exp} = <b>${n}</b>.<br>Writing a number this way is called the <b>expanded form</b>.`,
+        `Suma los valores y vuelves a tener el número: ${exp} = <b>${n}</b>.<br>Escribir un número así se llama <b>forma desarrollada</b>.`));
+  }
+  bd.step(DONE(), L(`<b>${n}</b> = ${nz.map(o => nPl(o.d, o.i)).join(' + ')}.<br>We read it: <b>“${numWords(n)}”</b>.`,
+                    `<b>${n}</b> = ${nz.map(o => nPl(o.d, o.i)).join(' + ')}.<br>Se lee: <b>“${numWords(n)}”</b>.`),
+    {hl:nz.length > 1 ? bd.rowKeys(r + 1) : dk, final:true});
+  return bd.finalize();
+}
+function placeQ(Lv){
+  const len = Lv + 1;
+  let X;
+  do {
+    X = String(R(1,9)); for (let k = 1; k < len; k++) X += (Lv > 1 && Math.random() < .28) ? '0' : String(R(0,9));
+  } while (Lv > 1 && Math.random() < .4 && !X.slice(1).includes('0'));
+  const n = +X, W = X.length, types = Lv === 1 ? ['digit','value','build'] : ['digit','value','build','expand'];
+  const type = pick(types);
+  if (type === 'digit'){ const i = R(0, W - 1); return [n, {type, i, ans:dAt(X, i)}]; }
+  if (type === 'value'){
+    const cand = []; for (let i = 0; i < W; i++){ const d = dAt(X, i); if (d > 0 && X.split(String(d)).length === 2) cand.push(i); }
+    if (!cand.length) return placeQ(Lv);
+    const i = pick(cand); return [n, {type, i, ans:dAt(X, i) * 10 ** i}];
+  }
+  if (type === 'build'){
+    let parts = []; for (let i = W - 1; i >= 0; i--){ const d = dAt(X, i); if (d > 0) parts.push([d, i]); }
+    if (Lv === 3 && Math.random() < .5) parts = parts.sort(() => Math.random() - .5);
+    return [n, {type, parts, ans:n}];
+  }
+  const nz = []; for (let i = W - 1; i >= 0; i--){ const d = dAt(X, i); if (d > 0) nz.push([d, i]); }
+  if (nz.length < 2) return placeQ(Lv);
+  const miss = R(0, nz.length - 1);
+  return [n, {type, nz, miss, ans:nz[miss][0] * 10 ** nz[miss][1]}];
+}
+GEN.place = placeQ;
+function placePrompt(n, q){
+  const field = `<span class="field" data-f="ans" id="f-ans" style="min-width:2.5em"></span>`;
+  const X = String(n), W = X.length;
+  if (q.type === 'digit') return `<div class="ask">${L(`Which digit is in the <b>${pl(q.i)}</b> place?`, `¿Qué dígito está en el lugar de las <b>${pl(q.i)}</b>?`)}</div><div class="bign">${n}</div><div class="exp">${field}</div>`;
+  if (q.type === 'value'){
+    const idx = W - 1 - q.i, d = X[idx];
+    const big = X.slice(0, idx) + `<span class="mark">${d}</span>` + X.slice(idx + 1);
+    return `<div class="ask">${L(`What is the <b>value</b> of the underlined <b>${d}</b>?`, `¿Cuál es el <b>valor</b> del <b>${d}</b> subrayado?`)}</div><div class="bign">${big}</div><div class="exp">${field}</div>`;
+  }
+  if (q.type === 'build') return `<div class="ask">${L('Write the number that has:', 'Escribe el número que tiene:')}</div><div class="chips">${q.parts.map(([d, i]) => `<span>${nPl(d, i)}</span>`).join('')}</div>${q.parts.length < W ? `<div style="color:var(--muted);font-weight:800">${L('Any place not listed has 0.', 'Los lugares que no aparecen tienen 0.')}</div>` : ''}<div class="exp">${field}</div>`;
+  return `<div class="ask">${L('Fill in the missing part of the <b>expanded form</b>:', 'Completa la parte que falta de la <b>forma desarrollada</b>:')}</div>
+    <div class="exp"><span>${n} =</span>${q.nz.map(([d, i], k) => k === q.miss ? field : `<span>${d * 10 ** i}</span>`).join('<span style="color:var(--accent)">+</span>')}</div>`;
+}
+const STEPGEN = { place:genPlace, add:genAdd, subtract:genSub, multiply:genMul, divide:genDiv };
+
+/* ============ LEARN TAB ============ */
+let demoToken = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const emo = (e, cls='') => `<span class="it ${cls}">${e}</span>`;
+const panel = (title, body) => `<div class="panel">${title ? `<h2>${title}</h2>` : ''}${body}</div>`;
+const goBtn = t => `<p style="margin-top:14px"><button class="btn big" data-gosteps>${t}</button></p>`;
+function learnHTML(sec){
+  if (sec === 'place') return `<div class="panel wide"><h2>${L('What does each place count? 📦', '¿Qué cuenta cada lugar? 📦')}</h2>
+      <p>${L('Imagine counting a big pile of sticks one by one. It takes forever and it’s easy to lose count! So we make <b>bundles</b>: every <b>10</b> sticks make a bundle of <b>ten</b>, and every <b>10</b> bundles of ten make a bigger bundle of a <b>hundred</b>. Each <b>place</b> in a number counts one kind of bundle.',
+            'Imagina contar un montón de palitos uno por uno. ¡Tardarías mucho y es fácil perder la cuenta! Por eso hacemos <b>paquetes</b>: cada <b>10</b> palitos forman un paquete de <b>diez</b>, y cada <b>10</b> paquetes de diez forman un paquete más grande de <b>cien</b>. Cada <b>lugar</b> de un número cuenta un tipo de paquete.')}</p>
+      <div class="ladder">${[3,2,1,0].map(i => `<div class="rung"><div class="ico"><span class="blk ${['b1','b10','b100','b1000'][i]}"></span></div><div class="lname">${cap(pl(i))}</div><div class="lnum">${10 ** i}</div><div class="lcap">${[
+          L('Each one counts as just <b>1</b>.', 'Cada una vale solo <b>1</b>.'),
+          L('Each one is a group of <b>10</b> ones.', 'Cada una es un grupo de <b>10</b> unidades.'),
+          L('Each one is a group of <b>100</b> = 10 tens.', 'Cada una es un grupo de <b>100</b> = 10 decenas.'),
+          L('Each one is a group of <b>1000</b> = 10 hundreds.', 'Cada una es un grupo de <b>1000</b> = 10 centenas.')][i]}</div></div>`).join('')}</div>
+      <div class="times">⬅ ${L('Each place to the left is worth 10 times more', 'Cada lugar hacia la izquierda vale 10 veces más')} ⬅</div>
+      <div class="demo"><div class="bundle-stage" id="bundle"></div><div class="demo-eq" id="bundleEq"></div><div class="demo-ctrl"><button class="btn" id="bundleBtn"></button></div></div>
+      <div class="keyidea">💡 ${L('That’s why we only need the digits <b>0 to 9</b>. As soon as a place gets to <b>10</b>, we bundle them up and move <b>1</b> to the next place on the left. So in <b>352</b>, the 3 means 3 groups of 100, the 5 means 5 groups of 10, and the 2 means 2 ones.',
+            'Por eso solo necesitamos los dígitos del <b>0 al 9</b>. Cuando un lugar llega a <b>10</b>, los juntamos en un paquete y pasamos <b>1</b> al siguiente lugar de la izquierda. Así, en <b>352</b>, el 3 significa 3 grupos de 100, el 5 significa 5 grupos de 10, y el 2 significa 2 unidades.')}</div></div>`
+    + panel(L('Every digit has a place 🧱', 'Cada dígito tiene un lugar 🧱'), `<p>${L('A digit is worth a different amount depending on its <b>place</b>. Press <b>+</b> and <b>−</b> to build a number with blocks.', 'Un dígito vale distinto según el <b>lugar</b> donde está. Presiona <b>+</b> y <b>−</b> para armar un número con bloques.')}</p>
+      <div class="demo" id="pvBox"></div><div class="demo-ctrl"><button class="btn ghost" id="pvNew">🎲 ${L('New number','Otro número')}</button></div>`)
+    + panel(L('Same digit, different value', 'Mismo dígito, distinto valor'), `<p>${L('Watch the <b>7</b> move one place to the <b>left</b>. Each time, it is worth <b>10 times more</b>.', 'Mira cómo el <b>7</b> se mueve un lugar a la <b>izquierda</b>. Cada vez vale <b>10 veces más</b>.')}</p>
+      <div class="demo"><div class="slide-grid" id="slide"></div><div class="demo-eq" id="slideEq"></div><div class="demo-ctrl"><button class="btn" id="slideBtn"></button></div></div>
+      <div class="words">${L('<b>digit</b><span>one of the symbols 0 to 9</span><b>place</b><span>where a digit sits: ones, tens, hundreds, thousands</span><b>value</b><span>what the digit is worth in its place (the 4 in 340 is worth 40)</span><b>expanded form</b><span>a number written as a sum of its values: 300 + 40</span><b>0</b><span>holds a place when there is nothing there</span>',
+        '<b>dígito</b><span>uno de los símbolos del 0 al 9</span><b>lugar</b><span>donde está el dígito: unidades, decenas, centenas, unidades de mil</span><b>valor</b><span>lo que vale el dígito en su lugar (el 4 de 340 vale 40)</span><b>forma desarrollada</b><span>el número escrito como suma de sus valores: 300 + 40</span><b>0</b><span>guarda el lugar cuando ahí no hay nada</span>')}</div>
+      ${goBtn(L('See a number broken down step by step 🎬','Mira un número descompuesto paso a paso 🎬'))}`);
+  if (sec === 'add') return panel(L('What is adding? 🍎','¿Qué es sumar? 🍎'), `<p>${L('<b>Adding</b> means putting groups together to find out how many there are <b>in all</b>.','<b>Sumar</b> es juntar grupos para saber cuántos hay <b>en total</b>.')}</p><div class="demo" id="demo"></div>`)
+    + panel(L('Big idea: 10 ones make 1 ten','Gran idea: 10 unidades forman 1 decena'), `<p>${L('When a column adds up to <b>10 or more</b>, the ones are bundled into a <b>ten</b>. That ten moves to the tens column — we call this <b>carrying</b>.','Cuando una columna suma <b>10 o más</b>, las unidades se agrupan en una <b>decena</b>. Esa decena pasa a la columna de las decenas: a esto le llamamos <b>llevar</b>.')}</p>
+      <div class="demo"><div class="blocks" id="blocks"></div><div class="demo-eq" id="blkEq"></div><div class="demo-ctrl"><button class="btn" id="blkBtn"></button></div></div>
+      <div class="words">${L('<b>+</b><span>plus — means add</span><b>=</b><span>equals — is the same as</span><b>sum</b><span>the answer to an addition</span><b>carry</b><span>move a ten to the next column on the left</span>',
+        '<b>+</b><span>más — significa sumar</span><b>=</b><span>igual — es lo mismo que</span><b>suma</b><span>la respuesta de una suma (también “total”)</span><b>llevar</b><span>pasar una decena a la columna de la izquierda</span>')}</div>
+      ${goBtn(L('See carrying step by step 🎬','Mira cómo se lleva, paso a paso 🎬'))}`);
+  if (sec === 'subtract') return panel(L('What is subtracting? 🍪','¿Qué es restar? 🍪'), `<p>${L('<b>Subtracting</b> means <b>taking away</b> some things and finding how many are <b>left</b>.','<b>Restar</b> es <b>quitar</b> algunas cosas y ver cuántas <b>quedan</b>.')}</p><div class="demo" id="demo"></div>`)
+    + panel(L('Big idea: 1 ten can become 10 ones','Gran idea: 1 decena se puede cambiar por 10 unidades'), `<p>${L('Sometimes the top digit is too small to take away from. Then we <b>borrow</b>: we break 1 ten from the next column into <b>10 ones</b>.','A veces el dígito de arriba es muy pequeño para quitarle. Entonces <b>pedimos prestado</b>: cambiamos 1 decena de la columna vecina por <b>10 unidades</b>.')}</p>
+      <div class="demo"><div class="blocks" id="blocks"></div><div class="demo-eq" id="blkEq"></div><div class="demo-ctrl"><button class="btn" id="blkBtn"></button></div></div>
+      <div class="words">${L('<b>−</b><span>minus — means take away</span><b>difference</b><span>the answer to a subtraction</span><b>borrow</b><span>take 1 from the column on the left (also called <i>regrouping</i>)</span>',
+        '<b>−</b><span>menos — significa quitar</span><b>diferencia</b><span>la respuesta de una resta</span><b>pedir prestado</b><span>tomar 1 de la columna de la izquierda (también se dice <i>reagrupar</i>)</span>')}</div>
+      ${goBtn(L('See borrowing step by step 🎬','Mira cómo se pide prestado, paso a paso 🎬'))}`);
+  if (sec === 'multiply') return panel(L('What is multiplying? ⭐','¿Qué es multiplicar? ⭐'), `<p>${L('<b>Multiplying</b> is a fast way to add <b>equal groups</b>. 3 × 4 means <b>3 groups of 4</b>: 4 + 4 + 4 = 12.','<b>Multiplicar</b> es una forma rápida de sumar <b>grupos iguales</b>. 3 × 4 significa <b>3 grupos de 4</b>: 4 + 4 + 4 = 12.')}</p><div class="demo" id="demo"></div>`)
+    + panel(L('Times table explorer','Explorador de tablas'), `<p>${L('Tap any square to see the multiplication as rows and columns.','Toca cualquier cuadrito para ver la multiplicación en filas y columnas.')}</p>
+      <div class="demo-eq" id="ttEq">${L('Tap a square!','¡Toca un cuadrito!')}</div><div class="ttable" id="ttable"></div>
+      <div class="words" style="margin-top:14px">${L('<b>×</b><span>times — means groups of</span><b>product</b><span>the answer to a multiplication</span><b>factors</b><span>the numbers you multiply</span>',
+        '<b>×</b><span>por — significa grupos de</span><b>producto</b><span>la respuesta de una multiplicación</span><b>factores</b><span>los números que se multiplican</span>')}</div>
+      ${goBtn(L('See multiplication step by step 🎬','Mira la multiplicación paso a paso 🎬'))}`);
+  return panel(L('What is dividing? 🍓','¿Qué es dividir? 🍓'), `<p>${L('<b>Dividing</b> means <b>sharing equally</b>. 12 ÷ 3 means: share 12 things into 3 equal groups. How many in each?','<b>Dividir</b> es <b>repartir en partes iguales</b>. 12 ÷ 3 significa: reparte 12 cosas en 3 grupos iguales. ¿Cuántas hay en cada uno?')}</p><div class="demo" id="demo"></div>`)
+    + panel(L('The 4 steps of long division','Los 4 pasos de la división larga'), `<p>${L('For big numbers we use <b>long division</b>. We repeat the same 4 steps again and again:','Para números grandes usamos la <b>división larga</b>. Repetimos los mismos 4 pasos una y otra vez:')}</p>
+      <div class="dmsb"><div style="background:#8A5CF6"><i>÷</i>${L('Divide','Dividir')}</div><div style="background:#2F7CF6"><i>×</i>${L('Multiply','Multiplicar')}</div><div style="background:#EF4F5A"><i>−</i>${L('Subtract','Restar')}</div><div style="background:#1FA463"><i>↓</i>${L('Bring down','Bajar')}</div></div>
+      <div class="words" style="margin-top:14px">${L('<b>÷</b><span>divided by — means share into</span><b>quotient</b><span>the answer to a division</span><b>remainder</b><span>what is left over (written R)</span><b>divisor</b><span>the number you divide by</span>',
+        '<b>÷</b><span>entre — significa repartir en</span><b>cociente</b><span>la respuesta de una división</span><b>residuo</b><span>lo que sobra (se escribe R)</span><b>divisor</b><span>el número entre el que divides</span>')}</div>
+      ${goBtn(L('See long division step by step 🎬','Mira la división larga paso a paso 🎬'))}`);
+}
+function setupLearn(sec){
+  const pane = $('#tab-learn');
+  pane.innerHTML = `<div class="learn">${learnHTML(sec)}</div>`;
+  pane.querySelectorAll('[data-gosteps]').forEach(b => b.onclick = () => setTab('steps'));
+  runDemo(sec);
+  if (sec === 'place') setupPlaceLearn();
+  const blocks = $('#blocks');
+  if (blocks){
+    blocks.innerHTML = `<div class="ten ${sec === 'subtract' ? 'joined' : ''}">${'<div class="cube"></div>'.repeat(10)}</div>`;
+    const ten = blocks.firstChild, btn = $('#blkBtn'), eq = $('#blkEq');
+    const paint = () => {
+      const j = ten.classList.contains('joined');
+      eq.textContent = j ? L('1 ten = 10 ones', '1 decena = 10 unidades') : L('10 ones', '10 unidades');
+      btn.textContent = sec === 'add' ? (j ? L('Unbundle', 'Separar') : L('Bundle into a ten', 'Agrupar en una decena'))
+                                      : (j ? L('Break the ten', 'Romper la decena') : L('Put back together', 'Volver a juntar'));
+    };
+    btn.onclick = () => { ten.classList.toggle('joined'); paint(); };
+    paint();
+  }
+  const tt = $('#ttable');
+  if (tt){
+    let h = '<div class="hd">×</div>'; for (let c = 1; c <= 10; c++) h += `<div class="hd">${c}</div>`;
+    for (let r = 1; r <= 10; r++){ h += `<div class="hd">${r}</div>`; for (let c = 1; c <= 10; c++) h += `<div data-r="${r}" data-c="${c}">${r*c}</div>`; }
+    tt.innerHTML = h;
+    tt.onclick = e => {
+      const t = e.target.closest('[data-r]'); if (!t) return;
+      const r = +t.dataset.r, c = +t.dataset.c;
+      tt.querySelectorAll('[data-r]').forEach(x => { x.className = (+x.dataset.r <= r && +x.dataset.c <= c) ? 'in' : ''; });
+      t.className = 'pick';
+      $('#ttEq').innerHTML = `${r} × ${c} = <b style="color:var(--mul)">${r*c}</b> &nbsp;<span style="font-size:17px;color:var(--muted)">(${L(`${r} rows of ${c}`, `${r} filas de ${c}`)})</span>`;
+    };
+  }
+}
+function setupBundle(){
+  const box = $('#bundle'), eq = $('#bundleEq'), btn = $('#bundleBtn'); if (!box) return;
+  const BL = ['b1','b10','b100','b1000'];
+  let k = 0, phase = 'show';   // show: 10 items waiting; done: bundled result shown
+  const bundleLabel = () => [L('Bundle 10 ones ▶', 'Juntar 10 unidades ▶'), L('Bundle 10 tens ▶', 'Juntar 10 decenas ▶'), L('Bundle 10 hundreds ▶', 'Juntar 10 centenas ▶')][k];
+  const showTen = () => {
+    phase = 'show';
+    box.innerHTML = `<div class="bundle-row">${`<span class="blk ${BL[k]}"></span>`.repeat(10)}</div>`;
+    eq.innerHTML = L(`Here are <b>10 ${pl(k)}</b>.`, `Aquí hay <b>10 ${pl(k)}</b>.`);
+    btn.textContent = bundleLabel(); btn.disabled = false;
+  };
+  btn.onclick = async () => {
+    if (phase === 'done'){ k = (k + 1) % 3; showTen(); return; }
+    btn.disabled = true;
+    const row = box.firstChild; row.classList.add('squeeze');
+    [...row.children].forEach((el, j) => el.animate([{transform:'none'}, {transform:'translateY(-8px)'}, {transform:'none'}], {duration:400, delay:j * 60}));
+    await wait(1000); if (!document.body.contains(box)) return;
+    box.innerHTML = `<div class="bundle-row"><span class="blk ${BL[k + 1]} big"></span></div>`;
+    box.firstChild.firstChild.animate([{transform:'scale(0)'}, {transform:'scale(1.6)'}, {transform:'scale(1.35)'}], {duration:500});
+    eq.innerHTML = `10 ${pl(k)} = <b style="color:var(--accent)">1 ${pl1(k + 1)}</b> = ${10 ** (k + 1)}`;
+    phase = 'done';
+    await wait(500); if (!document.body.contains(box)) return;
+    btn.disabled = false;
+    btn.textContent = k === 2 ? L('Start again ↻', 'Empezar otra vez ↻') : L('Next ▶', 'Siguiente ▶');
+  };
+  showTen();
+}
+function setupPlaceLearn(){
+  setupBundle();
+  let n = R(121, 879);
+  const box = $('#pvBox'), BL = ['b1','b10','b100','b1000'];
+  function render(msg, changed){
+    const X = String(n).padStart(4, '0');
+    box.innerHTML = `<div class="pv-grid">${[3,2,1,0].map(i => { const d = +X[3 - i]; return `<div class="pvcol"><div class="pvname">${cap(pl(i))}</div><div class="pvunit">${L(`${10 ** i} each`, `vale ${10 ** i} c/u`)}</div><div class="pvdig ${n < 10 ** i && i > 0 ? 'lead' : ''}" ${changed === i ? 'id="pvChanged"' : ''}>${d}</div><div class="pvval">${n < 10 ** i && i > 0 ? '' : `${d} × ${10 ** i}<br>= ${d * 10 ** i}`}</div><div class="pvbtns"><button data-a="-1" data-i="${i}">−</button><button data-a="1" data-i="${i}">+</button></div><div class="pvblk">${`<span class="blk ${BL[i]}"></span>`.repeat(d)}</div></div>`; }).join('')}</div>
+      <div class="pvnum">${n}</div>
+      <div class="pvexp">${String(n).split('').map((d, k, a) => +d * 10 ** (a.length - 1 - k)).filter(v => v > 0).join(' + ') || '0'}</div>
+      <div class="pvexp2">${[3,2,1,0].filter(i => +X[3 - i] > 0).map(i => nPl(+X[3 - i], i)).join(' + ') || '0'}</div>
+      <div class="pvwords">“${numWords(n)}”</div><div class="pvmsg">${msg || ''}</div>`;
+    const ch = $('#pvChanged'); if (ch) ch.animate([{transform:'scale(1.6)', color:'var(--accent)'}, {transform:'scale(1)'}], {duration:500});
+  }
+  box.onclick = e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const i = +b.dataset.i, step = 10 ** i, up = b.dataset.a === '1', d = dAt(String(n).padStart(4,'0'), i);
+    let msg = '';
+    if (up){
+      if (n + step > 9999) return render(L('That would go past 9,999 — this chart stops at the thousands.', 'Eso pasaría de 9.999: esta tabla llega hasta las unidades de mil.'));
+      if (d === 9) msg = L(`10 ${pl(i)} make 1 ${pl1(i + 1)}! The ${pl(i)} go back to 0 and the ${pl(i + 1)} go up by 1.`, `¡10 ${pl(i)} forman 1 ${pl1(i + 1)}! Las ${pl(i)} vuelven a 0 y las ${pl(i + 1)} suben 1.`);
+      n += step;
+    } else {
+      if (n - step < 0) return render(L('We can’t go below 0.', 'No podemos bajar de 0.'));
+      if (d === 0) msg = L(`No ${pl(i)} left, so 1 ${pl1(i + 1)} is broken into 10 ${pl(i)}.`, `No quedan ${pl(i)}, así que 1 ${pl1(i + 1)} se cambia por 10 ${pl(i)}.`);
+      n -= step;
+    }
+    render(msg, i);
+  };
+  $('#pvNew').onclick = () => { n = R(1, 3) === 1 ? R(10, 99) : R(1, 2) === 1 ? R(101, 999) : R(1001, 9999); render(); };
+  render();
+  let pos = 0; const sl = $('#slide');
+  const paintSlide = anim => {
+    sl.innerHTML = [3,2,1,0].map(i => `<div class="lb">${short(i)}</div>`).join('') + [3,2,1,0].map(i => `<div class="${i === pos ? 's' : i < pos ? 'z' : ''}" ${i === pos ? 'id="sl7"' : ''}>${i === pos ? 7 : i < pos ? 0 : ''}</div>`).join('');
+    $('#slideEq').innerHTML = `${7 * 10 ** pos} = ${L(`7 ${pos ? pl(pos) : 'ones'}`, `7 ${pl(pos)}`)}${pos ? ` <span style="font-size:17px;color:var(--muted)">(${L('10 times more!', '¡10 veces más!')})</span>` : ''}`;
+    $('#slideBtn').textContent = pos < 3 ? L('Move it left ⬅', 'Muévelo a la izquierda ⬅') : L('Start again ↻', 'Empezar otra vez ↻');
+    if (anim) $('#sl7').animate([{transform:'translateX(70px)'}, {transform:'none'}], {duration:500, easing:'ease-out'});
+  };
+  $('#slideBtn').onclick = () => { pos = pos < 3 ? pos + 1 : 0; paintSlide(pos > 0); };
+  paintSlide();
+}
+async function runDemo(sec){
+  const box = $('#demo'); if (!box) return;
+  const my = ++demoToken; const alive = () => my === demoToken && document.body.contains(box);
+  const E = SEC[sec].emoji, A = s => `<b style="color:var(--accent)">${s}</b>`;
+  const ctrl = go => `<div class="demo-ctrl"><button class="btn" id="dGo">${go}</button><button class="btn ghost" id="dNew">🎲 ${L('New numbers','Otros números')}</button></div>`;
+  if (sec === 'add'){
+    const a = R(2,5), b = R(2,5);
+    box.innerHTML = `<div class="demo-row"><div class="grp" id="gA">${emo(E).repeat(a)}</div><span class="bigop">+</span><div class="grp" id="gB">${emo(E,'b2').repeat(b)}</div><span class="bigop">=</span><div class="grp" id="gC"><span style="font:600 28px Fredoka;color:var(--muted)">?</span></div></div>
+      <div class="demo-eq" id="dEq">${a} + ${b} = ?</div>${ctrl(L('Put them together ▶','Júntalos ▶'))}`;
+    $('#dGo').onclick = async () => {
+      $('#dGo').disabled = true; const C = $('#gC'); C.innerHTML = ''; let n = 0;
+      for (const el of [...$('#gA').children, ...$('#gB').children]){
+        if (!alive()) return;
+        el.style.opacity = .25; const s = document.createElement('span'); s.className = el.className; s.textContent = E; C.append(s);
+        s.animate([{transform:'scale(0)'},{transform:'scale(1.3)'},{transform:'scale(1)'}], {duration:350});
+        n++; $('#dEq').innerHTML = `${a} + ${b} = ${A(n)}`; await wait(380);
+      }
+      $('#dEq').innerHTML = `${a} + ${b} = ${A(a+b)} 🎉`;
+    };
+  } else if (sec === 'subtract'){
+    const a = R(6,10), b = R(2, a - 2);
+    box.innerHTML = `<div class="demo-row"><div class="grp" id="gA" style="max-width:280px">${emo(E).repeat(a)}</div></div>
+      <div class="demo-eq" id="dEq">${a} − ${b} = ?</div>${ctrl(L(`Take away ${b} ▶`, `Quitar ${b} ▶`))}`;
+    $('#dGo').onclick = async () => {
+      $('#dGo').disabled = true; const items = [...$('#gA').children];
+      for (let k = 0; k < b; k++){ if (!alive()) return; items[a - 1 - k].classList.add('gone'); $('#dEq').innerHTML = `${a} − ${k+1} …`; await wait(450); }
+      $('#dEq').innerHTML = `${a} − ${b} = ${A(a-b)} ${L('left!','¡quedan!')} 🎉`;
+    };
+  } else if (sec === 'multiply'){
+    const g = R(2,4), n = R(2,5);
+    box.innerHTML = `<div id="rowsBox"></div><div class="demo-eq" id="dEq">${g} × ${n} = ${L(`${g} groups of ${n}`, `${g} grupos de ${n}`)}</div>${ctrl(L('Make the groups ▶','Formar los grupos ▶'))}`;
+    $('#dGo').onclick = async () => {
+      $('#dGo').disabled = true; const rb = $('#rowsBox'); rb.innerHTML = '';
+      for (let r = 1; r <= g; r++){
+        if (!alive()) return;
+        const row = document.createElement('div'); row.className = 'arr-row'; row.innerHTML = `<span class="tot">${r === 1 ? n : '+' + n}</span>` + emo(E).repeat(n);
+        rb.append(row); row.animate([{opacity:0, transform:'translateX(-30px)'},{opacity:1, transform:'none'}], {duration:400});
+        $('#dEq').innerHTML = `${Array(r).fill(n).join(' + ')} = ${A(r*n)}`; await wait(800);
+      }
+      $('#dEq').innerHTML = `${g} × ${n} = ${A(g*n)} 🎉`;
+    };
+  } else {
+    const g = R(2,4), k = R(2,4), n = g * k;
+    box.innerHTML = `<div class="demo-row"><div class="grp" id="gA" style="max-width:300px">${emo(E).repeat(n)}</div></div>
+      <div class="plates">${'<div class="plate"></div>'.repeat(g)}</div>
+      <div class="demo-eq" id="dEq">${n} ÷ ${g} = ?</div>${ctrl(L('Share them out ▶','Repartir ▶'))}`;
+    $('#dGo').onclick = async () => {
+      $('#dGo').disabled = true; const items = [...$('#gA').children], plates = [...box.querySelectorAll('.plate')];
+      for (let i = 0; i < n; i++){
+        if (!alive()) return;
+        const el = items[i]; plates[i % g].append(el);
+        el.animate([{transform:'translateY(-40px) scale(.4)', opacity:0},{transform:'none', opacity:1}], {duration:300});
+        $('#dEq').innerHTML = L(`Round ${Math.floor(i / g) + 1}: one for each plate…`, `Vuelta ${Math.floor(i / g) + 1}: uno para cada plato…`); await wait(260);
+      }
+      $('#dEq').innerHTML = `${n} ÷ ${g} = ${A(k)} ${L('in each group','en cada grupo')} 🎉`;
+    };
+  }
+  $('#dNew').onclick = () => runDemo(sec);
+}
+
+/* ============ STEPS TAB ============ */
+function setTry(a, b){ $('#inA').value = a; $('#inB').value = state.sec === 'place' ? '' : b; }
+function runTry(){
+  const err = $('#err'); err.textContent = '';
+  let a = parseInt($('#inA').value.replace(/\D/g,''), 10), b = parseInt($('#inB').value.replace(/\D/g,''), 10);
+  if (state.sec === 'place'){
+    if (isNaN(a)) return err.textContent = L('Type a whole number first.', 'Primero escribe un número entero.');
+    if (a > 99999) return err.textContent = L('Let’s keep numbers up to 99,999.', 'Usemos números hasta 99.999.');
+    return loadProblem(a, 0);
+  }
+  if (isNaN(a) || isNaN(b)){ err.textContent = L('Type two whole numbers first.', 'Primero escribe dos números enteros.'); return; }
+  const sec = state.sec, big = L('Let’s keep numbers up to 99,999.', 'Usemos números hasta 99.999.');
+  if (sec === 'add' && (a > 99999 || b > 99999)) return err.textContent = big;
+  if (sec === 'subtract'){
+    if (a > 99999) return err.textContent = big;
+    if (b > a){ err.textContent = L(`The bigger number goes on top, so we'll do ${b} − ${a}.`, `El número más grande va arriba, así que haremos ${b} − ${a}.`); [a, b] = [b, a]; setTry(a, b); }
+  }
+  if (sec === 'multiply'){
+    if (b > 99 && a <= 99){ [a, b] = [b, a]; setTry(a, b); }
+    if (b > 99) return err.textContent = L('For the walkthrough, the second number can have up to 2 digits.', 'Para el paso a paso, el segundo número puede tener hasta 2 dígitos.');
+    if (a > 9999) return err.textContent = L('Let’s keep the first number up to 9,999.', 'Usemos un primer número hasta 9.999.');
+  }
+  if (sec === 'divide'){
+    if (b === 0) return err.textContent = L('We can never divide by 0! Try another number.', '¡Nunca se puede dividir entre 0! Prueba otro número.');
+    if (b > 99) return err.textContent = L('For the walkthrough, divide by a number up to 99.', 'Para el paso a paso, divide entre un número hasta 99.');
+    if (a > 99999) return err.textContent = big;
+  }
+  loadProblem(a, b);
+}
+function randomTry(){ const [a, b] = GEN[state.sec](state.level); setTry(a, b); $('#err').textContent = ''; loadProblem(a, b); }
+const LEGENDS = {
+  place: [['var(--accent)',['value of each digit','valor de cada dígito']],['#adb0c0',['zeros that hold the place','ceros que guardan el lugar']]],
+  add: [['#E8590C',['carried 1','lo que llevamos']],['var(--add)',['answer','respuesta']]],
+  subtract: [['var(--sub)',['borrowed / new value','prestado / valor nuevo']]],
+  multiply: [['#E8590C',['carried digit','lo que llevamos']],['var(--mul)',['answer','respuesta']],['#adb0c0',['placeholder 0','0 que guarda el lugar']]],
+  divide: [['var(--div)',['quotient (answer)','cociente (respuesta)']],['var(--mul)',['brought down','bajado']],['var(--sub)',['left over','sobrante']]],
+};
+
+/* ============ PRACTICE TAB ============ */
+const P = { i:0, score:0, tries:0, cur:null, res:[], vals:{ans:'', rem:''}, focus:'ans', locked:false, done:false, end:null };
+function hasRem(){ return state.sec === 'divide' && state.level > 1; }
+function startPractice(){ P.i = 0; P.score = 0; P.res = []; P.done = false; P.end = null; P.sec = state.sec; P.lvl = state.level; nextProblem(); }
+function nextProblem(){
+  if (P.i >= 10) return endRound();
+  P.cur = GEN[state.sec](state.level); P.tries = 0; P.vals = {ans:'', rem:''}; P.focus = 'ans'; P.locked = false;
+  renderPractice();
+}
+function answerOf(){ const [a, b] = P.cur; if (state.sec === 'place') return b.ans; return {add:a+b, subtract:a-b, multiply:a*b, divide:Math.floor(a/b)}[state.sec]; }
+function renderPractice(){
+  const [a, b] = P.cur, s = SEC[state.sec];
+  let prob;
+  if (state.sec === 'place'){
+    prob = `<div class="pvq" id="probBox">${placePrompt(a, b)}</div>`;
+  } else if (state.sec === 'divide'){
+    prob = `<div class="divprob" id="probBox"><span>${a} ÷ ${b} =</span><span class="field" data-f="ans" id="f-ans"></span>${hasRem() ? `<span class="r">R</span><span class="field" data-f="rem" id="f-rem"></span>` : ''}</div>`;
+  } else {
+    const w = Math.max(String(a).length, String(b).length + 2);
+    prob = `<div class="stack" id="probBox"><div>${a}</div><div><span class="op">${s.op}</span>${b}</div><div class="bar"></div><div><span class="field" data-f="ans" id="f-ans" style="min-width:${w * .62}em"></span></div></div>`;
+  }
+  $('#tab-practice').innerHTML = `
+    <div class="prac">
+      <div class="panel prob-card">
+        <div class="pbar">${Array.from({length:10}, (_, k) => `<i class="${P.res[k] === 1 ? 'ok' : P.res[k] === 0 ? 'miss' : k === P.i ? 'now' : ''}"></i>`).join('')}</div>
+        <div style="font-weight:900;color:var(--muted)">${L(`Problem ${P.i + 1} of 10`, `Problema ${P.i + 1} de 10`)} · ${L('Level','Nivel')} ${state.level}: ${tx(s.levels)[state.level - 1]}</div>
+        ${prob}
+        ${hasRem() ? `<div style="color:var(--muted);font-weight:800;font-size:14px">${L('Tap a box to type in it. No remainder? Leave R empty.', 'Toca una caja para escribir. ¿No sobra nada? Deja R vacío.')}</div>` : ''}
+        <div class="feedback" id="fb"></div>
+      </div>
+      <div class="panel">
+        <div class="score"><span>⭐ ${P.score}</span><span>${L('Best','Mejor')}: ${best(state.sec, state.level)}/10</span></div>
+        <div class="pad" id="pad">${[7,8,9,4,5,6,1,2,3].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">✓</button></div>
+        <div class="side-actions">
+          <button class="btn ghost hidden" id="howBtn">🎬 ${L('Show me how','Muéstrame cómo')}</button>
+          <button class="btn ghost hidden" id="skipBtn">${L('Next problem ▶','Siguiente problema ▶')}</button>
+        </div>
+      </div>
+    </div>`;
+  document.querySelectorAll('#tab-practice .field').forEach(f => f.onclick = () => { P.focus = f.dataset.f; paintFields(); });
+  $('#pad').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k) press(k); };
+  $('#howBtn').onclick = () => { setTab('steps', true); setTry(P.cur[0], P.cur[1]); loadProblem(P.cur[0], P.cur[1]); };
+  $('#skipBtn').onclick = () => { P.i++; nextProblem(); };
+  if (P.tries) $('#howBtn').classList.remove('hidden');
+  if (P.locked && P.tries >= 2) $('#skipBtn').classList.remove('hidden');
+  paintFields();
+}
+function paintFields(){ ['ans','rem'].forEach(f => { const el = $('#f-' + f); if (!el) return; el.textContent = P.vals[f]; el.classList.toggle('focus', P.focus === f); }); }
+function press(k){
+  if (P.locked || !P.cur || P.done) return;
+  if (k === 'ok') return check();
+  if (k === 'del') P.vals[P.focus] = P.vals[P.focus].slice(0, -1);
+  else if (P.vals[P.focus].length < 7) P.vals[P.focus] += k;
+  paintFields();
+}
+function check(){
+  const fb = $('#fb');
+  if (P.vals.ans === ''){ fb.className = 'feedback'; fb.textContent = L('Type your answer first ✏️', 'Primero escribe tu respuesta ✏️'); return; }
+  const want = answerOf(), wantRem = state.sec === 'divide' ? P.cur[0] % P.cur[1] : 0;
+  const ok = +P.vals.ans === want && (hasRem() ? (+P.vals.rem || 0) === wantRem : wantRem === 0);
+  if (ok){
+    P.locked = true;
+    if (P.tries === 0){ P.score++; P.res[P.i] = 1; } else P.res[P.i] = 0;
+    fb.className = 'feedback good';
+    fb.textContent = pick(L(['Great job! 🎉','You got it! ⭐','Awesome! 🙌','Super smart! 🧠','Perfect! 🌟'], ['¡Muy bien! 🎉','¡Lo tienes! ⭐','¡Genial! 🙌','¡Qué inteligente! 🧠','¡Perfecto! 🌟'])) + (P.tries ? '' : '  +1 ⭐');
+    if (P.tries === 0) confetti(30);
+    setTimeout(() => { if (P.locked && !P.done){ P.i++; nextProblem(); } }, 1400);
+  } else {
+    P.tries++;
+    $('#probBox').classList.remove('shake'); void $('#probBox').offsetWidth; $('#probBox').classList.add('shake');
+    fb.className = 'feedback bad';
+    $('#howBtn').classList.remove('hidden');
+    if (P.tries >= 2){
+      fb.innerHTML = L(`The answer is <b>${want}${wantRem ? ' R ' + wantRem : ''}</b>. Watch how ➜`, `La respuesta es <b>${want}${wantRem ? ' R ' + wantRem : ''}</b>. Mira cómo ➜`);
+      P.res[P.i] = 0; P.locked = true; $('#skipBtn').classList.remove('hidden');
+    } else fb.textContent = L('Not quite — try again! 💪', '¡Casi! Inténtalo otra vez 💪');
+  }
+}
+function endRound(){
+  P.done = true;
+  const wasUnlocked = state.level < 3 && unlocked(state.sec, state.level + 1);
+  const o = secObj(state.sec); o[state.level] = Math.max(o[state.level] || 0, P.score); saveStore(); updateStarTotal();
+  P.end = { justUnlocked: state.level < 3 && !wasUnlocked && unlocked(state.sec, state.level + 1) };
+  renderLevelChips();
+  renderEnd();
+  if (P.score >= PASS) confetti(P.end.justUnlocked ? 140 : 90);
+}
+function renderEnd(){
+  const sc = P.score, lv = state.level, nxt = lv + 1;
+  const msg = sc >= 9 ? L('Math superstar! 🏆','¡Superestrella de las matemáticas! 🏆') : sc >= PASS ? L('Great work! 🎉','¡Excelente trabajo! 🎉') : sc >= 4 ? L('Good practice! 👍','¡Buena práctica! 👍') : L('Keep going, you’re learning! 🌱','¡Sigue así, estás aprendiendo! 🌱');
+  let next = '';
+  if (lv < 3){
+    if (unlocked(state.sec, nxt)) next = (P.end && P.end.justUnlocked ? `<div class="unlock-msg">${L(`🔓 Level ${nxt} unlocked!`, `🔓 ¡Nivel ${nxt} desbloqueado!`)}</div>` : '');
+    else next = `<p style="font-size:17px;color:var(--muted)">${L(`Get ${PASS} ⭐ or more to unlock Level ${nxt}.`, `Consigue ${PASS} ⭐ o más para desbloquear el nivel ${nxt}.`)}</p>`;
+  } else if (sc >= PASS) next = `<div class="unlock-msg">${L('You finished every level of this topic! 🏅','¡Terminaste todos los niveles de este tema! 🏅')}</div>`;
+  $('#tab-practice').innerHTML = `<div class="panel end"><h2>${msg}</h2><div class="stars">${'⭐'.repeat(sc)}${'<span style="opacity:.2">⭐</span>'.repeat(10 - sc)}</div>
+    <p style="font-size:19px">${L(`You got <b>${sc}</b> out of 10 on the first try. Best at this level: <b>${best(state.sec, lv)}</b>/10.`, `Acertaste <b>${sc}</b> de 10 al primer intento. Tu mejor puntaje en este nivel: <b>${best(state.sec, lv)}</b>/10.`)}</p>
+    ${next}
+    <div class="demo-ctrl" style="margin-top:18px">${lv < 3 && unlocked(state.sec, nxt) ? `<button class="btn big" id="nextLvl">${L(`Go to Level ${nxt} ▶`, `Ir al nivel ${nxt} ▶`)}</button>` : ''}<button class="btn big ghost" id="again">${L('Play again ↻','Jugar otra vez ↻')}</button></div></div>`;
+  $('#again').onclick = startPractice;
+  if ($('#nextLvl')) $('#nextLvl').onclick = () => { setLevel(nxt); };
+}
+document.addEventListener('keydown', e => {
+  if ($('#section').classList.contains('hidden')) return;
+  if (e.target.tagName === 'INPUT'){ if (e.key === 'Enter') runTry(); return; }
+  if (state.tab === 'practice'){
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('del');
+    else if (e.key === 'Enter') press('ok');
+    else if (e.key === 'Tab' && hasRem()){ e.preventDefault(); P.focus = P.focus === 'ans' ? 'rem' : 'ans'; paintFields(); }
+  } else if (state.tab === 'steps'){
+    if (e.key === 'ArrowRight') nextStep();
+    if (e.key === 'ArrowLeft') prevStep();
+  }
+});
+
+/* ============ NAV ============ */
+function renderHome(){
+  $('#cards').innerHTML = ORDER.map(s => { const o = SEC[s]; return `
+    <button class="card" style="--c:${o.c}" data-sec="${s}"><div class="sym" ${o.op.length > 1 ? 'style="font-size:27px"' : ''}>${o.op}</div><h2>${tx(o.name)}</h2><p>${tx(o.desc)}</p>
+    <div class="prog"><span>⭐ ${secStars(s)}/30 &nbsp;<span class="lvl">${L('Level','Nivel')} ${secObj(s).cur || 1}</span></span><span class="go">${L('Start ▶','Empezar ▶')}</span></div></button>`; }).join('');
+  $('#cards').querySelectorAll('.card').forEach(c => c.onclick = () => { location.hash = c.dataset.sec; });
+}
+function renderLevelChips(){
+  const o = SEC[state.sec];
+  $('#levels').innerHTML = `<span>${L('Level:','Nivel:')}</span>` + tx(o.levels).map((l, i) => {
+    const n = i + 1, ok = unlocked(state.sec, n);
+    return `<button class="chip ${n === state.level ? 'on' : ''} ${ok ? '' : 'locked'}" data-l="${n}">${ok ? '' : '🔒 '}${n} · ${l}</button>`;
+  }).join('');
+  $('#levels').querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const n = +c.dataset.l;
+    if (!unlocked(state.sec, n)) return toast(L(`🔒 Get ${PASS} ⭐ in Level ${n - 1} practice to unlock Level ${n}.`, `🔒 Consigue ${PASS} ⭐ en la práctica del nivel ${n - 1} para desbloquear el nivel ${n}.`));
+    if (n !== state.level) setLevel(n);
+  });
+  $('#levelInfo').innerHTML = `<b>${L('Level','Nivel')} ${state.level} · ${tx(o.levels)[state.level - 1]}:</b> ${tx(o.info)[state.level - 1]}`;
+}
+function setLevel(n){
+  state.level = n; secObj(state.sec).cur = n; saveStore();
+  renderLevelChips();
+  S.steps = []; P.cur = null; P.done = false;
+  if (state.tab === 'steps') randomTry();
+  if (state.tab === 'practice') startPractice();
+}
+function setTab(t, noAuto){
+  state.tab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + t));
+  if (t !== 'steps') stopAuto();
+  if (t === 'practice' && (!P.cur || P.sec !== state.sec || P.lvl !== state.level)) startPractice();
+  if (t === 'steps' && !S.steps.length && !noAuto) randomTry();
+}
+function openSection(sec){
+  state.sec = sec; const o = SEC[sec];
+  document.documentElement.style.setProperty('--accent', o.c);
+  document.documentElement.style.setProperty('--accent-soft', o.soft);
+  $('#home').classList.add('hidden'); $('#section').classList.remove('hidden');
+  $('#secSym').textContent = o.op; $('#secSym').style.fontSize = o.op.length > 1 ? '22px' : ''; paintTryUI(); $('#secName').textContent = tx(o.name); $('#tryOp').textContent = o.op;
+  $('#legend').innerHTML = LEGENDS[sec].map(([k, t]) => `<span style="--k:${k}">${tx({en:t[0], es:t[1]})}</span>`).join('');
+  let lv = secObj(sec).cur || 1; if (!unlocked(sec, lv)) lv = topUnlocked(sec);
+  state.level = lv;
+  S.steps = []; S.prob = null; P.cur = null; P.done = false; stopAuto();
+  renderLevelChips();
+  setupLearn(sec);
+  setTab('learn');
+  window.scrollTo(0, 0);
+}
+function goHome(){
+  document.documentElement.style.setProperty('--accent', '#F59E0B');
+  document.documentElement.style.setProperty('--accent-soft', '#FFF1D6');
+  stopAuto(); demoToken++;
+  $('#section').classList.add('hidden'); $('#home').classList.remove('hidden');
+  renderHome(); updateStarTotal();
+}
+function paintTryUI(){
+  const pv = state.sec === 'place';
+  $('#tryOp').classList.toggle('hidden', pv); $('#inB').classList.toggle('hidden', pv);
+  $('#tryLbl').textContent = pv ? L('Type a number:', 'Escribe un número:') : L('Try a problem:', 'Prueba un problema:');
+}
+function setLang(lg){
+  if (lg === LANG) return;
+  LANG = lg; STORE.lang = lg; saveStore();
+  applyStatic();
+  if ($('#section').classList.contains('hidden')){ renderHome(); return; }
+  const o = SEC[state.sec];
+  $('#secName').textContent = tx(o.name);
+  $('#legend').innerHTML = LEGENDS[state.sec].map(([k, t]) => `<span style="--k:${k}">${tx({en:t[0], es:t[1]})}</span>`).join('');
+  renderLevelChips(); paintTryUI();
+  setupLearn(state.sec);
+  if (S.prob) loadProblem(S.prob[0], S.prob[1], true);
+  if (P.done) renderEnd(); else if (P.cur) renderPractice();
+}
+function route(){ const h = location.hash.slice(1); if (SEC[h]) openSection(h); else goHome(); }
+
+$('#logo').onclick = () => { location.hash = 'home'; };
+$('#backBtn').onclick = () => { location.hash = 'home'; };
+$('#langsw').onclick = e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); };
+$('#teacherBtn').onclick = () => { STORE.unlockAll = !STORE.unlockAll; saveStore(); applyStatic(); toast(STORE.unlockAll ? L('All levels unlocked 🔓', 'Todos los niveles desbloqueados 🔓') : L('Levels locked again 🔒', 'Niveles bloqueados otra vez 🔒')); };
+$('#tabs').onclick = e => { const t = e.target.closest('.tab'); if (t) setTab(t.dataset.tab); };
+$('#showBtn').onclick = runTry;
+$('#randBtn').onclick = randomTry;
+$('#nextBtn').onclick = () => { stopAuto(); nextStep(); };
+$('#prevBtn').onclick = () => { stopAuto(); prevStep(); };
+$('#replayBtn').onclick = () => showStep(true);
+$('#playBtn').onclick = toggleAuto;
+$('#dots').onclick = e => { const k = e.target.dataset.k; if (k !== undefined){ stopAuto(); S.i = +k; showStep(true); } };
+window.addEventListener('hashchange', route);
+applyStatic(); updateStarTotal(); route();
+</script>
+</body>
+</html>
