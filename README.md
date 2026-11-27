@@ -8,7 +8,11 @@ Available in **English and Spanish** (toggle at the top). It works on computers,
 
 > 🇪🇸 *Una app interactiva para aprender matemáticas en primaria: valor posicional, suma, resta, multiplicación y división, paso a paso y con animaciones. Disponible en inglés y español.*
 
-## Quick start
+## ▶️ Try it now
+
+**https://josuedcpy-boop.github.io/math-steps/** — opens in any browser, on any device.
+
+## Quick start (offline)
 
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it.
 2. Double-click **`index.html`**. The app opens in your browser — that's it.
